@@ -24,8 +24,9 @@
 
 Use **[CaptSilver/wallpaper-engine-kde-plugin](https://github.com/CaptSilver/wallpaper-engine-kde-plugin)** (`v1.5.4` or newer) instead of older unmaintained forks.
 
-- On Arch / CachyOS, you can download the `.pkg.tar.zst` release package from the official repository and install it with:
+- On Arch / CachyOS, make sure your system is up to date (`sudo pacman -Syu`) before installing the prebuilt `.pkg.tar.zst` package from GitHub Releases (older KDE Frameworks / `kconfig` versions may miss symbols like `KConfig::syncNow`):
   ```bash
+  sudo pacman -Syu
   sudo pacman -U wallpaper-engine-kde-plugin-*.pkg.tar.zst
   ```
 - Plugin ID: `com.github.captsilver.wallpaperEngineKde`.
@@ -119,6 +120,9 @@ If the app closes immediately on launch with `FileNotFoundError: .../icudt68.dll
   rm -rf ~/.cache/wescene-renderer
   systemctl --user restart plasma-plasmashell.service
   ```
+- **Blank wallpaper settings screen after upgrading to `v1.5.4+`**: check `journalctl --user -u plasma-plasmashell -n 60 --no-pager | grep -iE "wallpaper|captsilver|qml|error|symbol"`. The two most common causes are:
+  1. **Stale local copy overriding `/usr/share`**: if you previously installed the plugin manually in `~/.local/share/plasma/wallpapers/com.github.captsilver.wallpaperEngineKde` (or the old `catsout` fork), remove that folder so Plasma loads the updated system package, then run `systemctl --user restart plasma-plasmashell.service`.
+  2. **Outdated KDE Frameworks (`kconfig` missing symbol like `KConfig::syncNow`)**: update your system first (`sudo pacman -Syu`) before installing the prebuilt `.pkg.tar.zst`, or build `v1.5.4+` from source on your machine.
 - **Audio visualizer renders as a solid white rectangle**: check `journalctl --user -u plasma-plasmashell -n 50 --no-pager | grep -iE "glslang|shader|ERROR"`. If you see `'[]' : scalar integer expression required`, a custom Workshop shader is indexing an array with a `float` (accepted by HLSL on Windows, rejected by `glslang` on Linux unless cast with `int(...)`).
 
 ---
