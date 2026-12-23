@@ -1,0 +1,141 @@
+# Wallpaper Engine no Linux (KDE Plasma 6) — Guia de Otimização & Modo Jogo
+
+🇺🇸 **[English version (README.md)](README.md)**
+
+> **Transparência / Aviso de uso de IA:**  
+> Este guia e os scripts deste repositório foram criados com **assistência de IA** durante testes e diagnósticos reais em um PC com **CachyOS / Arch Linux + KDE Plasma 6 (Wayland) + AMD RX 7600 (8 GB)**. Tudo aqui foi testado na prática, e os scripts são curtos e em Bash puro para que você possa ler cada linha antes de executar.  
+> Este é um guia independente da comunidade — não é afiliado ao Wallpaper Engine nem aos mantenedores do `wallpaper-engine-kde-plugin`. Distribuído sob licença MIT ("como está") apenas com o objetivo de ajudar quem passa pelos mesmos problemas.
+
+---
+
+## O que este repositório resolve
+
+1. **Plugin moderno para KDE Plasma 6** ([CaptSilver/wallpaper-engine-kde-plugin](https://github.com/CaptSilver/wallpaper-engine-kde-plugin) `v1.5.4+`) com suporte nativo ao Wallpaper Engine 2.9, Audio Responsive, partículas, customização e Vulkan.
+2. **Bug de animações aceleradas em sistemas `pt_BR`** (`LC_NUMERIC=C` no `plasma-plasmashell.service`).
+3. **Modo Jogo via atalho global (`Ctrl+Shift+'`)**: alterna instantaneamente todos os monitores entre o Wallpaper Engine e sua imagem estática selecionada (via D-Bus, sem reiniciar o `plasmashell`), liberando **~450–700 MB de VRAM** antes de jogar.
+4. **Otimização de GPU e VRAM** para quem joga (`Fps=30`, `MsaaMode=1`, `PauseMode=2`, `PauseFilterByScreen=false`).
+5. **Tela de bloqueio congelando no 1º frame** (`kscreenlockerrc`).
+6. **App Windows do Wallpaper Engine não abrindo no Steam/Proton** (`GE-Proton` / `icudt68.dll`).
+7. **Visualizadores de áudio aparecendo como retângulo branco** (erro de índice `float` em shaders GLSL no Vulkan).
+
+---
+
+## 1. Use o plugin atualizado (`CaptSilver/wallpaper-engine-kde-plugin`)
+
+O fork antigo (`com.github.catsout.wallpaperEngineKde`) tem menos compatibilidade com efeitos modernos e com o Wallpaper Engine 2.9+.
+
+- Use o fork mantido: **[CaptSilver/wallpaper-engine-kde-plugin](https://github.com/CaptSilver/wallpaper-engine-kde-plugin)** (`v1.5.4` ou superior).
+- No Arch / CachyOS, você pode baixar o pacote `.pkg.tar.zst` direto da aba **Releases** do projeto e instalar com:
+  ```bash
+  sudo pacman -U wallpaper-engine-kde-plugin-*.pkg.tar.zst
+  ```
+- O ID do plugin no Plasma é `com.github.captsilver.wallpaperEngineKde`.
+- A versão `v1.5.4+` já inclui suporte nativo aos shaders do **Wallpaper Engine 2.9** (`_rt_FullDepthBuffer`, *soft-blending*, `g_ParticleNearFadePlane`) e recuperação automática em falhas de GPU.
+
+---
+
+## 2. Corrija efeitos acelerados em sistemas em Português (`LC_NUMERIC=C`)
+
+Em sistemas com locale `pt_BR.UTF-8` (ou qualquer idioma que use vírgula `,` como separador decimal), funções como `std::stof()` no renderizador podem truncar decimais (ex.: `0.5` virar `0`), deixando partículas e efeitos com velocidade ou comportamento errados.
+
+### Instalação rápida (revise o script antes)
+```bash
+./scripts/fix-lc-numeric.sh
+```
+
+### Ou manualmente
+Crie `~/.config/systemd/user/plasma-plasmashell.service.d/lc_numeric.conf`:
+```ini
+[Service]
+Environment=LC_NUMERIC=C
+```
+Depois recarregue e reinicie o Plasma:
+```bash
+systemctl --user daemon-reload
+systemctl --user restart plasma-plasmashell.service
+```
+
+---
+
+## 3. Modo Jogo (liberar VRAM com 1 atalho de teclado)
+
+Pausar um wallpaper zera o uso de **GPU**, mas **não libera VRAM**, pois as texturas continuam carregadas na placa. Em GPUs de 8 GB, liberar ~500 MB antes de jogos pesados faz diferença.
+
+O script [`scripts/wallpaper-game-mode.sh`](scripts/wallpaper-game-mode.sh):
+- Usa `qdbus6` para alternar todos os monitores entre `com.github.captsilver.wallpaperEngineKde` e `org.kde.image` **instantaneamente**, sem reiniciar o `plasmashell`.
+- **Preserva** exatamente a imagem estática e os wallpapers do Wallpaper Engine que você tiver escolhido em cada monitor.
+- Exibe uma notificação discreta (*Modo Jogo: ATIVADO / DESATIVADO*).
+- Não precisa de permissão de administrador (`sudo`).
+
+### Instalação rápida (revise o script antes)
+```bash
+./scripts/install-game-mode.sh
+```
+> **Nota para teclado ABNT2:** ao pressionar `Ctrl + Shift + '`, o `Shift` gera o caractere `"`, então o instalador registra as três variações (`Ctrl+"`, `Ctrl+Shift+"` e `Ctrl+Shift+'`) no `kglobalaccel` para funcionar de forma confiável no Wayland. Você pode mudar ou remover o atalho depois em **Configurações do Sistema → Teclado → Atalhos → Alternar Modo Jogo (Wallpaper)**.
+
+---
+
+## 4. Configurações recomendadas para quem joga
+
+Nas configurações do papel de parede (**Botão direito na área de trabalho → Configurar área de trabalho e papel de parede → aba Settings**) em cada monitor:
+
+| Configuração | Valor recomendado | Por quê |
+|---|---|---|
+| **FPS** | `30` | Mantém fluidez ótima sem desperdiçar GPU (não altera os Hz do monitor) |
+| **MSAA** | `Off` (`MsaaMode=1`) | Evita anti-aliasing 2x/4x pesado em cenas Vulkan sem perda visual perceptível |
+| **Pause Mode** | `Maximized` (`2`) ou `Focus` (`1`) | Zera o uso de GPU enquanto você joga ou usa apps maximizados |
+| **Filter By Screen** | Desmarcado (`PauseFilterByScreen=false`) | Pausa **todos** os monitores quando qualquer janela entra em tela cheia/maximizada |
+| **Mpv Power Saving** | Ativado (`true`) | Reduz consumo em wallpapers de vídeo |
+
+> **Dica de VRAM:** em monitores 1080p, prefira cenas 1080p (ou 1 monitor em Vídeo + 1 em Scene) em vez de duas cenas 4K simultâneas.
+
+---
+
+## 5. Tela de bloqueio (vídeo congelando no 1º frame)
+
+Se você usa o Wallpaper Engine também na tela de bloqueio do KDE e o vídeo trava na primeira imagem, ajuste em `~/.config/kscreenlockerrc` dentro da seção `[Greeter][Wallpaper][com.github.captsilver.wallpaperEngineKde][General]`:
+
+```ini
+PauseMode=0
+ScreenSaverPolicy=0
+```
+
+---
+
+## 6. Fazendo o app Windows do Wallpaper Engine abrir pelo Steam (Proton)
+
+Para gerenciar/baixar wallpapers pelo aplicativo oficial do Windows via Steam:
+- Se o app fechar logo ao clicar em **Iniciar** com erro de `icudt68.dll` faltando no `Proton - Experimental`, vá em **Propriedades do Wallpaper Engine no Steam → Compatibilidade** e selecione **GE-Proton** (ou **Proton-CachyOS**).
+- Se ainda não abrir por prefixo antigo corrompido, renomeie/faça backup de `<SteamLibrary>/steamapps/compatdata/431960` para o Steam gerar um prefixo limpo na próxima inicialização.
+
+---
+
+## 7. Troubleshooting rápido
+
+### Reiniciar só o `plasmashell` (sem reiniciar o PC)
+Se o wallpaper travar após sobrecarga de VRAM em algum jogo ou após muitas horas de sessão:
+```bash
+systemctl --user restart plasma-plasmashell.service
+```
+
+### Limpar cache de shaders do renderizador
+```bash
+rm -rf ~/.cache/wescene-renderer
+systemctl --user restart plasma-plasmashell.service
+```
+
+### Visualizador de áudio aparece como um retângulo branco sólido
+Alguns wallpapers da Oficina usam shaders customizados com índice `float` em arrays (ex.: `left[i]` / `right[i]` onde `i` é `float`). O HLSL no Windows aceita isso automaticamente, mas o `glslang` no Vulkan/Linux exige inteiro explícito (`left[int(i)]` / `right[int(i)]`).
+- Você pode confirmar olhando os logs:
+  ```bash
+  journalctl --user -u plasma-plasmashell -n 50 --no-pager | grep -iE "glslang|shader|ERROR"
+  ```
+- Se aparecer `'[]' : scalar integer expression required`, o problema é esse shader específico do wallpaper (pode desativar o visualizador nas propriedades do wallpaper ou corrigir o cast para `int(...)` no shader).
+
+---
+
+## Créditos e Aviso
+
+- Todos os créditos pelo plugin do KDE e pelo renderizador de cenas vão para **[CaptSilver](https://github.com/CaptSilver/wallpaper-engine-kde-plugin)** e todos os contribuidores do projeto.
+- Este repositório contém **apenas** documentação e pequenos scripts em Bash — nenhum arquivo proprietário do Wallpaper Engine nem de wallpapers da Oficina Steam é incluído.
+- Licenciado sob **MIT License** — veja [LICENSE](LICENSE). Sempre revise scripts antes de executá-los no seu sistema.
