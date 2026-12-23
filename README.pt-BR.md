@@ -25,8 +25,9 @@
 O fork antigo (`com.github.catsout.wallpaperEngineKde`) tem menos compatibilidade com efeitos modernos e com o Wallpaper Engine 2.9+.
 
 - Use o fork mantido: **[CaptSilver/wallpaper-engine-kde-plugin](https://github.com/CaptSilver/wallpaper-engine-kde-plugin)** (`v1.5.4` ou superior).
-- No Arch / CachyOS, você pode baixar o pacote `.pkg.tar.zst` direto da aba **Releases** do projeto e instalar com:
+- No Arch / CachyOS, garanta que o sistema esteja atualizado (`sudo pacman -Syu`) antes de instalar o pacote `.pkg.tar.zst` pronto da aba **Releases** (versões antigas do KDE Frameworks / `kconfig` podem não ter símbolos novos como `KConfig::syncNow`):
   ```bash
+  sudo pacman -Syu
   sudo pacman -U wallpaper-engine-kde-plugin-*.pkg.tar.zst
   ```
 - O ID do plugin no Plasma é `com.github.captsilver.wallpaperEngineKde`.
@@ -123,6 +124,15 @@ systemctl --user restart plasma-plasmashell.service
 rm -rf ~/.cache/wescene-renderer
 systemctl --user restart plasma-plasmashell.service
 ```
+
+### Tela de configurações do plugin abre toda em branco após atualizar para a `v1.5.4+`
+Verifique o motivo nos logs:
+```bash
+journalctl --user -u plasma-plasmashell -n 60 --no-pager | grep -iE "wallpaper|captsilver|qml|error|symbol"
+```
+As duas causas mais comuns são:
+1. **Cópia antiga em `~/.local/share` sobrescrevendo o pacote do sistema**: se você já tinha instalado o plugin manualmente em `~/.local/share/plasma/wallpapers/com.github.captsilver.wallpaperEngineKde` (ou o antigo `catsout`), remova essa pasta para o Plasma carregar o pacote novo de `/usr/share` e reinicie o Plasma (`systemctl --user restart plasma-plasmashell.service`).
+2. **Sistema / KDE Frameworks desatualizado** (ex.: falta o símbolo `KConfig::syncNow` no `kconfig`): rode `sudo pacman -Syu` antes de instalar o `.pkg.tar.zst` pronto, ou compile a `v1.5.4+` direto do código-fonte na sua máquina.
 
 ### Visualizador de áudio aparece como um retângulo branco sólido
 Alguns wallpapers da Oficina usam shaders customizados com índice `float` em arrays (ex.: `left[i]` / `right[i]` onde `i` é `float`). O HLSL no Windows aceita isso automaticamente, mas o `glslang` no Vulkan/Linux exige inteiro explícito (`left[int(i)]` / `right[int(i)]`).
