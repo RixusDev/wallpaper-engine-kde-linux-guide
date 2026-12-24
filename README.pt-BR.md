@@ -28,6 +28,12 @@ Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicati
 - Painel com status em tempo real (versão do plugin KDE, commit local do repositório, `LC_NUMERIC=C`, Modo Jogo e uso ao vivo de GPU/VRAM).
 - Botões de 1 clique para instalar/atualizar o `CaptSilver/wallpaper-engine-kde-plugin`, aplicar `LC_NUMERIC=C`, instalar/alternar o Modo Jogo e limpar o cache de shaders.
 
+#### Capturas de tela (dados de exemplo)
+
+| Alertas de atualização (PT-BR) | Tudo instalado e atualizado (EN) |
+| :---: | :---: |
+| ![Interface em Português com alertas de atualização](docs/screenshots/app-pt-br.png) | ![Interface com tudo atualizado](docs/screenshots/app-en-uptodate.png) |
+
 ### Instalação rápida (1 comando)
 Instala o binário, o ícone e o atalho no menu do KDE com um único comando:
 ```bash
