@@ -42,6 +42,9 @@ const I18N = {
     not_cloned: "Não baixado",
     up_to_date: "Atualizado",
     update_avail: "Atualização disponível",
+    repo_uptodate_btn: "Repositório atualizado ✓",
+    app_uptodate_btn: "Aplicativo atualizado ✓",
+    plugin_uptodate_btn: "Plugin atualizado ✓",
     running: "Executando...",
   },
   en: {
@@ -83,11 +86,53 @@ const I18N = {
     not_cloned: "Not downloaded",
     up_to_date: "Up to date",
     update_avail: "Update available",
+    repo_uptodate_btn: "Repository up to date ✓",
+    app_uptodate_btn: "App up to date ✓",
+    plugin_uptodate_btn: "Plugin up to date ✓",
     running: "Running...",
   },
 };
 
 let lang = "pt";
+let lastUpdates = null;
+
+function applyUpdateButtons() {
+  if (!lastUpdates) return;
+  const u = lastUpdates;
+
+  const btnRepo = document.getElementById("btn-sync-repo");
+  if (u.repo_update_available) {
+    btnRepo.disabled = false;
+    btnRepo.className = "btn btn-primary";
+    btnRepo.textContent = t("btn_update_repo");
+  } else {
+    btnRepo.disabled = true;
+    btnRepo.className = "btn btn-uptodate";
+    btnRepo.textContent = t("repo_uptodate_btn");
+  }
+
+  const btnApp = document.getElementById("btn-sync-app");
+  if (u.app_update_available) {
+    btnApp.disabled = false;
+    btnApp.className = "btn btn-accent";
+    btnApp.textContent = t("btn_update_app");
+  } else {
+    btnApp.disabled = true;
+    btnApp.className = "btn btn-uptodate";
+    btnApp.textContent = t("app_uptodate_btn");
+  }
+
+  const btnPlugin = document.getElementById("btn-install-plugin");
+  if (u.plugin_update_available || !u.installed_plugin_version) {
+    btnPlugin.disabled = false;
+    btnPlugin.className = "btn btn-secondary";
+    btnPlugin.textContent = t("btn_install_plugin");
+  } else {
+    btnPlugin.disabled = true;
+    btnPlugin.className = "btn btn-uptodate";
+    btnPlugin.textContent = t("plugin_uptodate_btn");
+  }
+}
 
 function t(key) {
   return (I18N[lang] && I18N[lang][key]) || key;
@@ -100,6 +145,7 @@ function applyLang() {
     const key = el.getAttribute("data-i18n");
     el.textContent = t(key);
   });
+  applyUpdateButtons();
 }
 
 function appendLog(line) {
@@ -119,6 +165,9 @@ function setBusy(busy) {
       b.disabled = busy;
     }
   });
+  if (!busy) {
+    applyUpdateButtons();
+  }
 }
 
 async function refreshStatus() {
@@ -159,6 +208,8 @@ async function refreshUpdates() {
   appendLog(lang === "pt" ? "Verificando atualizações no GitHub..." : "Checking GitHub for updates...");
   try {
     const u = await invoke("check_updates");
+    lastUpdates = u;
+    applyUpdateButtons();
 
     // Repo update banner
     const bannerRepo = document.getElementById("banner-repo");
