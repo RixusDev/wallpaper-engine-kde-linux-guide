@@ -12,7 +12,7 @@ jobs:
   build-linux:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.2.2
 
       - name: Install Tauri & AppImage Linux dependencies
         run: |
@@ -25,25 +25,36 @@ jobs:
             libfuse2 \
             file
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v4.3.0
         with:
-          node-version: '22'
+          node-version: '22.14.0'
 
-      - name: Build native binary and AppImage with Tauri CLI
+      - name: Build native binary and AppImage with pinned Tauri CLI
         env:
           APPIMAGE_EXTRACT_AND_RUN: '1'
         working-directory: app
-        run: npx -y @tauri-apps/cli@2 build --bundles appimage
+        run: npx -y @tauri-apps/cli@2.8.1 build --bundles appimage -- --locked
 
-      - name: Upload native binary and AppImage to GitHub Release
+      - name: Generate SHA-256 checksums
+        run: |
+          mkdir -p release-assets
+          cp app/src-tauri/target/release/we-kde-helper release-assets/
+          cp app/src-tauri/target/release/bundle/appimage/*.AppImage release-assets/
+          (cd release-assets && sha256sum we-kde-helper *.AppImage > SHA256SUMS.txt)
+          cat release-assets/SHA256SUMS.txt
+
+      - name: Upload native binary, AppImage, and SHA256SUMS.txt to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release upload "${GITHUB_REF_NAME}" \
-            app/src-tauri/target/release/we-kde-helper \
-            app/src-tauri/target/release/bundle/appimage/*.AppImage \
+            release-assets/we-kde-helper \
+            release-assets/*.AppImage \
+            release-assets/SHA256SUMS.txt \
             --clobber

@@ -20,6 +20,18 @@ fi
 
 if [ -n "$DL_URL" ]; then
     curl -fL -o "${BIN_DIR}/we-kde-helper.new" "$DL_URL"
+    SUMS_URL="https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases/download/${TAG}/SHA256SUMS.txt"
+    if command -v sha256sum >/dev/null 2>&1 && curl -fsSL -o /tmp/we-kde-helper-sums.txt "$SUMS_URL" 2>/dev/null; then
+        EXPECTED=$(grep -E '[[:space:]]we-kde-helper$' /tmp/we-kde-helper-sums.txt | awk '{print $1}' | head -n 1 || true)
+        ACTUAL=$(sha256sum "${BIN_DIR}/we-kde-helper.new" | awk '{print $1}')
+        rm -f /tmp/we-kde-helper-sums.txt
+        if [ -n "$EXPECTED" ] && [ "$EXPECTED" != "$ACTUAL" ]; then
+            rm -f "${BIN_DIR}/we-kde-helper.new"
+            echo "Erro: falha na verificação SHA-256 do binário (esperado ${EXPECTED}, obtido ${ACTUAL}). Instalação abortada."
+            exit 1
+        fi
+        echo "Checksum SHA-256 verificado com sucesso."
+    fi
     chmod +x "${BIN_DIR}/we-kde-helper.new"
     mv "${BIN_DIR}/we-kde-helper.new" "${BIN_DIR}/we-kde-helper"
 elif [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "$(dirname "${BASH_SOURCE[0]}")/../app/src-tauri/Cargo.toml" ]; then

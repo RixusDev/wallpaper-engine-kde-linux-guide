@@ -3,8 +3,8 @@
 🇧🇷 **[Versão em Português (README.pt-BR.md)](README.pt-BR.md)**
 
 > **Transparency / AI Disclosure:**  
-> This guide and the shell scripts in this repository were written with **AI assistance** during real-world troubleshooting and testing on a **CachyOS / Arch Linux + KDE Plasma 6 (Wayland) + AMD RX 7600 (8 GB)** desktop. Everything here was tested on a real machine, and the scripts are short, plain Bash so you can read every line before running them.  
-> This is an independent community guide — not affiliated with Wallpaper Engine or the `wallpaper-engine-kde-plugin` maintainers. Provided as-is under the MIT License to help others running into the same issues.
+> This guide, the Bash scripts, and the **Tauri v2 (Rust + HTML/CSS/JS) desktop app** (`app/`) in this repository were built with **AI assistance** during real-world troubleshooting and testing on a **CachyOS / Arch Linux + KDE Plasma 6 (Wayland) + AMD RX 7600 (8 GB)** desktop. Everything here was tested on a real machine, the scripts are short and readable, and releases include SHA-256 checksums.  
+> This is an independent community project — not affiliated with Wallpaper Engine or the `wallpaper-engine-kde-plugin` maintainers. Provided as-is under the MIT License to help others running into the same issues.
 
 ---
 
@@ -35,11 +35,13 @@ This repository includes **Wallpaper Engine KDE Helper** (`app/`), a lightweight
 | ![Update banners](docs/screenshots/app-en-updates.png) | ![All up to date](docs/screenshots/app-en-uptodate.png) |
 
 ### Quick install (1 command)
-Install the binary, icon, and KDE menu shortcut in one step:
+Install the binary (verified against `SHA256SUMS.txt` when available), icon, and KDE menu shortcut in one step:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-guide/main/scripts/install-app.sh | bash
 ```
 Or download the **`.AppImage`** / native `we-kde-helper` binary directly from **[GitHub Releases](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)** (on first launch, the app automatically installs its icon and KDE menu shortcut).
+
+> **Platform note & safe uninstall:** Tested on **CachyOS / Arch Linux** (KDE Plasma 6 / Wayland). You can uninstall optional components individually or click **Uninstall Everything (Safe)** inside the app to cleanly remove the app, menu shortcut, icon, Game Mode, `LC_NUMERIC=C`, shader cache, and local repo clone — your Steam wallpapers are never touched.
 
 ---
 
@@ -153,5 +155,5 @@ If the app closes immediately on launch with `FileNotFoundError: .../icudt68.dll
 ## Credits & Disclaimer
 
 - Full credit for the KDE plugin and scene renderer goes to **[CaptSilver](https://github.com/CaptSilver/wallpaper-engine-kde-plugin)** and all upstream contributors.
-- This repository contains **only** documentation and small Bash helper scripts — no proprietary Wallpaper Engine files or Steam Workshop assets are included.
+- This repository contains **only** documentation, Bash helper scripts, and the open-source Tauri v2 desktop app (`app/`) — no proprietary Wallpaper Engine files or Steam Workshop assets are included.
 - Licensed under the **MIT License** — see [LICENSE](LICENSE). Always inspect scripts before running them on your system.

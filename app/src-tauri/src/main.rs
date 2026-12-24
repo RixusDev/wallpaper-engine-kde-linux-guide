@@ -385,6 +385,41 @@ fn update_app() -> ActionResult {
         }
         let tmp_str = tmp_path.to_string_lossy().to_string();
         if run_cmd("curl", &["-fL", "-o", &tmp_str, &url]).is_ok() {
+            // Verify SHA-256 checksum if SHA256SUMS.txt is published in the release
+            let sums_url = format!(
+                "https://github.com/{}/{}/releases/download/{}/SHA256SUMS.txt",
+                REPO_OWNER, REPO_NAME, tag
+            );
+            if let Ok(sums_body) = run_cmd("curl", &["-fsSL", "--max-time", "12", &sums_url]) {
+                let expected = sums_body.lines().find_map(|line| {
+                    let mut parts = line.split_whitespace();
+                    let hash = parts.next()?;
+                    let name = parts.next()?;
+                    if name == "we-kde-helper" {
+                        Some(hash.to_lowercase())
+                    } else {
+                        None
+                    }
+                });
+                if let Some(exp) = expected {
+                    if let Ok(actual_out) = run_cmd("sha256sum", &[&tmp_str]) {
+                        let actual = actual_out
+                            .split_whitespace()
+                            .next()
+                            .unwrap_or("")
+                            .to_lowercase();
+                        if !actual.is_empty() && actual != exp {
+                            let _ = fs::remove_file(&tmp_path);
+                            return ActionResult {
+                                ok: false,
+                                message: "Falha na verificação SHA-256 do novo binário. Atualização abortada por segurança.".to_string(),
+                                output: format!("Esperado: {}\nObtido: {}", exp, actual),
+                                needs_restart: false,
+                            };
+                        }
+                    }
+                }
+            }
             let _ = run_cmd("chmod", &["+x", &tmp_str]);
             if let Err(e) = fs::rename(&tmp_path, &bin_path) {
                 return ActionResult {

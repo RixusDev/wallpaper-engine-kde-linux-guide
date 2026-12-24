@@ -3,8 +3,8 @@
 🇺🇸 **[English version (README.md)](README.md)**
 
 > **Transparência / Aviso de uso de IA:**  
-> Este guia e os scripts deste repositório foram criados com **assistência de IA** durante testes e diagnósticos reais em um PC com **CachyOS / Arch Linux + KDE Plasma 6 (Wayland) + AMD RX 7600 (8 GB)**. Tudo aqui foi testado na prática, e os scripts são curtos e em Bash puro para que você possa ler cada linha antes de executar.  
-> Este é um guia independente da comunidade — não é afiliado ao Wallpaper Engine nem aos mantenedores do `wallpaper-engine-kde-plugin`. Distribuído sob licença MIT ("como está") apenas com o objetivo de ajudar quem passa pelos mesmos problemas.
+> Este guia, os scripts em Bash e o **aplicativo desktop Tauri v2 (Rust + HTML/CSS/JS)** (`app/`) deste repositório foram criados com **assistência de IA** durante testes e diagnósticos reais em um PC com **CachyOS / Arch Linux + KDE Plasma 6 (Wayland) + AMD RX 7600 (8 GB)**. Tudo aqui foi testado na prática, o código-fonte é aberto e legível, e as Releases incluem checksum SHA-256.  
+> Este é um projeto independente da comunidade — não é afiliado ao Wallpaper Engine nem aos mantenedores do `wallpaper-engine-kde-plugin`. Distribuído sob licença MIT ("como está") apenas para ajudar quem passa pelos mesmos problemas.
 
 ---
 
@@ -35,11 +35,13 @@ Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicati
 | ![Interface em Português com alertas de atualização](docs/screenshots/app-pt-br.png) | ![Interface com tudo atualizado](docs/screenshots/app-en-uptodate.png) |
 
 ### Instalação rápida (1 comando)
-Instala o binário, o ícone e o atalho no menu do KDE com um único comando:
+Instala o binário (validando o hash em `SHA256SUMS.txt` quando disponível), o ícone e o atalho no menu do KDE com um único comando:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-guide/main/scripts/install-app.sh | bash
 ```
 Ou baixe o **`.AppImage`** / binário `we-kde-helper` direto na aba **[Releases do GitHub](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)** (na primeira abertura, o próprio aplicativo cria automaticamente o ícone e o atalho no menu do KDE).
+
+> **Compatibilidade e desinstalação segura:** Testado em **CachyOS / Arch Linux** (KDE Plasma 6 / Wayland). Você pode desinstalar cada item opcional separadamente ou usar o botão **Desinstalar Tudo (Seguro)** dentro do próprio app para remover binário, atalho, ícone, Modo Jogo, `LC_NUMERIC=C`, cache de shaders e o clone local — seus wallpapers do Steam nunca são apagados.
 
 ---
 
@@ -170,5 +172,5 @@ Alguns wallpapers da Oficina usam shaders customizados com índice `float` em ar
 ## Créditos e Aviso
 
 - Todos os créditos pelo plugin do KDE e pelo renderizador de cenas vão para **[CaptSilver](https://github.com/CaptSilver/wallpaper-engine-kde-plugin)** e todos os contribuidores do projeto.
-- Este repositório contém **apenas** documentação e pequenos scripts em Bash — nenhum arquivo proprietário do Wallpaper Engine nem de wallpapers da Oficina Steam é incluído.
+- Este repositório contém **apenas** documentação, scripts em Bash e o aplicativo desktop open-source em Tauri v2 (`app/`) — nenhum arquivo proprietário do Wallpaper Engine nem de wallpapers da Oficina Steam é incluído.
 - Licenciado sob **MIT License** — veja [LICENSE](LICENSE). Sempre revise scripts antes de executá-los no seu sistema.
