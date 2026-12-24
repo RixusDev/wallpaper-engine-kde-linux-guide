@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Wallpaper Engine KDE Helper</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">WE</div>
+        <div>
+          <h1>Wallpaper Engine KDE Helper</h1>
+          <p class="subtitle" data-i18n="subtitle">Instalador, otimizador e atualizador para KDE Plasma 6</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-lang" class="btn btn-ghost" type="button">EN</button>
+        <button id="btn-check-updates" class="btn btn-secondary" type="button" data-i18n="check_updates">Verificar atualizações</button>
+        <button id="btn-open-repo" class="btn btn-ghost" type="button">GitHub ↗</button>
+      </div>
+    </header>
+
+    <!-- Dynamic Update Banners -->
+    <section id="update-banners" class="banners" aria-live="polite">
+      <div id="banner-repo" class="banner banner-info hidden">
+        <div class="banner-text">
+          <strong data-i18n="repo_update_title">Atualização disponível no repositório Git!</strong>
+          <span id="banner-repo-detail"></span>
+        </div>
+        <button id="btn-update-repo" class="btn btn-primary" type="button" data-i18n="btn_update_repo">Atualizar Repositório</button>
+      </div>
+
+      <div id="banner-app" class="banner banner-accent hidden">
+        <div class="banner-text">
+          <strong data-i18n="app_update_title">Nova versão do aplicativo disponível!</strong>
+          <span id="banner-app-detail"></span>
+        </div>
+        <button id="btn-update-app" class="btn btn-accent" type="button" data-i18n="btn_update_app">Atualizar Aplicativo</button>
+      </div>
+    </section>
+
+    <!-- Status Overview Cards -->
+    <section class="grid-status">
+      <article class="card">
+        <div class="card-label" data-i18n="card_plugin">Plugin KDE</div>
+        <div id="val-plugin" class="card-value">...</div>
+        <div id="sub-plugin" class="card-sub">CaptSilver/wallpaper-engine-kde-plugin</div>
+      </article>
+
+      <article class="card">
+        <div class="card-label" data-i18n="card_repo">Repositório Local</div>
+        <div id="val-repo" class="card-value">...</div>
+        <div id="sub-repo" class="card-sub">RixusDev/wallpaper-engine-kde-linux-guide</div>
+      </article>
+
+      <article class="card">
+        <div class="card-label" data-i18n="card_vram">GPU / VRAM</div>
+        <div id="val-vram" class="card-value">...</div>
+        <div id="sub-vram" class="card-sub">—</div>
+      </article>
+
+      <article class="card">
+        <div class="card-label" data-i18n="card_app">Versão do App</div>
+        <div id="val-app" class="card-value">v1.0.0</div>
+        <div id="sub-app" class="card-sub" data-i18n="checking">Verificando...</div>
+      </article>
+    </section>
+
+    <!-- Action Controls -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="actions_title">Instalação, Correções e Manutenção</h2>
+        <div class="pill-row">
+          <span id="pill-lc" class="pill">LC_NUMERIC=C</span>
+          <span id="pill-gm" class="pill">Modo Jogo</span>
+        </div>
+      </div>
+
+      <div class="actions-grid">
+        <div class="action-item">
+          <div>
+            <h3 data-i18n="act_repo_title">Baixar / Atualizar Repositório</h3>
+            <p data-i18n="act_repo_desc">Clona ou sincroniza o guia e scripts oficiais em ~/.local/share/wallpaper-engine-kde-linux-guide.</p>
+          </div>
+          <button id="btn-sync-repo" class="btn btn-primary" type="button" data-i18n="btn_update_repo">Atualizar Repositório</button>
+        </div>
+
+        <div class="action-item">
+          <div>
+            <h3 data-i18n="act_app_title">Atualizar Aplicativo</h3>
+            <p data-i18n="act_app_desc">Baixa a última versão compilada do GitHub Releases (ou recompila do repositório local).</p>
+          </div>
+          <button id="btn-sync-app" class="btn btn-secondary" type="button" data-i18n="btn_update_app">Atualizar Aplicativo</button>
+        </div>
+
+        <div class="action-item">
+          <div>
+            <h3 data-i18n="act_plugin_title">Instalar / Atualizar Plugin KDE (Arch/CachyOS)</h3>
+            <p data-i18n="act_plugin_desc">Baixa o pacote mais recente do CaptSilver, remove cópias antigas em ~/.local e reinicia o Plasma.</p>
+          </div>
+          <button id="btn-install-plugin" class="btn btn-secondary" type="button" data-i18n="btn_install_plugin">Instalar / Atualizar Plugin</button>
+        </div>
+
+        <div class="action-item">
+          <div>
+            <h3 data-i18n="act_lc_title">Aplicar Fix LC_NUMERIC=C</h3>
+            <p data-i18n="act_lc_desc">Corrige efeitos acelerados em sistemas com vírgula decimal (pt_BR, etc.).</p>
+          </div>
+          <button id="btn-lc-fix" class="btn btn-secondary" type="button" data-i18n="btn_apply_fix">Aplicar Fix</button>
+        </div>
+
+        <div class="action-item">
+          <div>
+            <h3 data-i18n="act_gm_install_title">Instalar Modo Jogo (Ctrl+Shift+')</h3>
+            <p data-i18n="act_gm_install_desc">Instala o script de alternância via qdbus6 e registra o atalho global no KDE Plasma 6.</p>
+          </div>
+          <button id="btn-install-gm" class="btn btn-secondary" type="button" data-i18n="btn_install_gm">Instalar Modo Jogo</button>
+        </div>
+
+        <div class="action-item">
+          <div>
+            <h3 data-i18n="act_gm_toggle_title">Alternar Modo Jogo Agora</h3>
+            <p data-i18n="act_gm_toggle_desc">Alterna instantaneamente entre Wallpaper Engine e imagem estática para liberar VRAM.</p>
+          </div>
+          <button id="btn-toggle-gm" class="btn btn-accent" type="button" data-i18n="btn_toggle_gm">Alternar Modo Jogo</button>
+        </div>
+
+        <div class="action-item">
+          <div>
+            <h3 data-i18n="act_cache_title">Limpar Cache de Shaders e Reiniciar Plasma</h3>
+            <p data-i18n="act_cache_desc">Limpa ~/.cache/wescene-renderer e reinicia o plasma-plasmashell.service.</p>
+          </div>
+          <button id="btn-clear-cache" class="btn btn-ghost" type="button" data-i18n="btn_clear_cache">Limpar e Reiniciar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Console Output -->
+    <section class="panel log-panel">
+      <div class="panel-header">
+        <h2 data-i18n="log_title">Log de Execução</h2>
+        <button id="btn-clear-log" class="btn btn-ghost btn-sm" type="button" data-i18n="btn_clear_log">Limpar</button>
+      </div>
+      <pre id="log-output" class="log-box">Pronto.</pre>
+    </section>
+
+    <footer class="footer">
+      <span>MIT License • RixusDev</span>
+      <span data-i18n="footer_ai">Feito com assistência de IA para a comunidade KDE/Linux</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

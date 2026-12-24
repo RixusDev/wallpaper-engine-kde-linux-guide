@@ -20,6 +20,22 @@
 
 ---
 
+## Aplicativo Desktop (Recomendado)
+
+Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicativo nativo leve para Linux feito em **Tauri v2 (Rust + HTML/CSS/JS)** para facilitar a instalação e manutenção com 1 clique:
+
+- Verifica automaticamente se há atualização no **repositório Git** e no **próprio aplicativo**, exibindo alertas com botões separados para **Atualizar Repositório** e **Atualizar Aplicativo**.
+- Painel com status em tempo real (versão do plugin KDE, commit local do repositório, `LC_NUMERIC=C`, Modo Jogo e uso ao vivo de GPU/VRAM).
+- Botões de 1 clique para instalar/atualizar o `CaptSilver/wallpaper-engine-kde-plugin`, aplicar `LC_NUMERIC=C`, instalar/alternar o Modo Jogo e limpar o cache de shaders.
+
+### Instalação rápida
+Baixe o binário pronto `we-kde-helper` na aba **[Releases do GitHub](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)**, ou clone e rode:
+```bash
+./scripts/install-app.sh
+```
+
+---
+
 ## 1. Use o plugin atualizado (`CaptSilver/wallpaper-engine-kde-plugin`)
 
 O fork antigo (`com.github.catsout.wallpaperEngineKde`) tem menos compatibilidade com efeitos modernos e com o Wallpaper Engine 2.9+.

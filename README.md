@@ -20,6 +20,22 @@
 
 ---
 
+## Desktop App (Recommended)
+
+This repository includes **Wallpaper Engine KDE Helper** (`app/`), a lightweight native Linux desktop app built with **Tauri v2 (Rust + HTML/CSS/JS)** to make installation and updates 1-click:
+
+- Automatically checks for updates to both the **Git repository** and the **App itself**, showing dedicated **Update Repository** and **Update App** buttons whenever a new version is available.
+- Live status dashboard (KDE plugin version, local repo commit, `LC_NUMERIC=C`, Game Mode status, and live GPU/VRAM usage).
+- 1-click actions to install/update `CaptSilver/wallpaper-engine-kde-plugin`, apply `LC_NUMERIC=C`, install/toggle Game Mode, and clear the shader cache.
+
+### Quick install
+Download the prebuilt `we-kde-helper` binary from **[GitHub Releases](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)**, or clone and run:
+```bash
+./scripts/install-app.sh
+```
+
+---
+
 ## 1. Use the maintained KDE Plasma 6 plugin
 
 Use **[CaptSilver/wallpaper-engine-kde-plugin](https://github.com/CaptSilver/wallpaper-engine-kde-plugin)** (`v1.5.4` or newer) instead of older unmaintained forks.
