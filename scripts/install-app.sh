@@ -5,13 +5,18 @@ BIN_DIR="${HOME}/.local/bin"
 ICON_DIR="${HOME}/.local/share/icons/hicolor/256x256/apps"
 PIX_DIR="${HOME}/.local/share/pixmaps"
 APP_DIR="${HOME}/.local/share/applications"
-REPO_API="https://api.github.com/repos/RixusDev/wallpaper-engine-kde-linux-guide/releases/latest"
+LATEST_URL="https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases/latest"
 ICON_URL="https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-guide/main/app/src-tauri/icons/icon.png"
 
 mkdir -p "$BIN_DIR" "$ICON_DIR" "$PIX_DIR" "$APP_DIR"
 
 echo "Baixando última versão do Wallpaper Engine KDE Helper..."
-DL_URL=$(curl -fsSL -H "User-Agent: we-kde-helper" "$REPO_API" | grep -oE 'https://github.com/[^"]+/we-kde-helper' | head -n 1 || true)
+EFFECTIVE_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$LATEST_URL" 2>/dev/null || true)
+TAG="${EFFECTIVE_URL##*/releases/tag/}"
+DL_URL=""
+if [ -n "$TAG" ] && [ "$TAG" != "$EFFECTIVE_URL" ]; then
+    DL_URL="https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases/download/${TAG}/we-kde-helper"
+fi
 
 if [ -n "$DL_URL" ]; then
     curl -fL -o "${BIN_DIR}/we-kde-helper.new" "$DL_URL"

@@ -98,6 +98,39 @@ fn curl_json(url: &str) -> Result<serde_json::Value, String> {
     serde_json::from_str(&body).map_err(|e| format!("Invalid JSON from {}: {}", url, e))
 }
 
+fn github_latest_release_tag(repo: &str) -> Result<String, String> {
+    let url = format!("https://github.com/{}/releases/latest", repo);
+    let effective = run_cmd(
+        "curl",
+        &[
+            "-fsSLI",
+            "--max-time",
+            "12",
+            "-o",
+            "/dev/null",
+            "-w",
+            "%{url_effective}",
+            &url,
+        ],
+    )?;
+    if let Some((_, tag)) = effective.split_once("/releases/tag/") {
+        let clean = tag.trim().trim_end_matches('/').to_string();
+        if !clean.is_empty() {
+            return Ok(clean);
+        }
+    }
+    Err(format!("No release tag found at {}", effective))
+}
+
+fn git_remote_main_sha() -> Result<String, String> {
+    let out = run_cmd("git", &["ls-remote", REPO_URL, "refs/heads/main"])?;
+    let sha = out
+        .split_whitespace()
+        .next()
+        .ok_or_else(|| "Empty git ls-remote output".to_string())?;
+    Ok(sha.chars().take(7).collect())
+}
+
 fn get_local_commit() -> Option<String> {
     let dir = repo_dir();
     if !dir.join(".git").exists() {
@@ -230,30 +263,12 @@ fn check_updates() -> UpdateStatus {
     let installed_plugin_version = get_installed_plugin_version();
     let mut errors: Vec<String> = Vec::new();
 
-    // 1. Check repository latest commit on GitHub main
-    let commit_url = format!(
-        "https://api.github.com/repos/{}/{}/commits/main",
-        REPO_OWNER, REPO_NAME
-    );
-    let (remote_commit, remote_commit_message, remote_commit_date) = match curl_json(&commit_url) {
-        Ok(val) => {
-            let sha = val
-                .get("sha")
-                .and_then(|v| v.as_str())
-                .map(|s| s.chars().take(7).collect::<String>());
-            let msg = val
-                .pointer("/commit/message")
-                .and_then(|v| v.as_str())
-                .map(|s| s.lines().next().unwrap_or("").to_string());
-            let date = val
-                .pointer("/commit/committer/date")
-                .and_then(|v| v.as_str())
-                .map(|s| s.chars().take(10).collect::<String>());
-            (sha, msg, date)
-        }
+    // 1. Check repository latest commit via git ls-remote (no GitHub API rate limit)
+    let remote_commit = match git_remote_main_sha() {
+        Ok(sha) => Some(sha),
         Err(e) => {
             errors.push(format!("Repo check: {}", e));
-            (None, None, None)
+            None
         }
     };
 
@@ -263,56 +278,24 @@ fn check_updates() -> UpdateStatus {
         _ => false,
     };
 
-    // 2. Check latest App GitHub Release
-    let rel_url = format!(
-        "https://api.github.com/repos/{}/{}/releases/latest",
-        REPO_OWNER, REPO_NAME
-    );
-    let (latest_app_tag, app_download_url, app_release_notes) = match curl_json(&rel_url) {
-        Ok(val) => {
-            let tag = val
-                .get("tag_name")
-                .and_then(|v| v.as_str())
-                .map(|s| s.to_string());
-            let body = val
-                .get("body")
-                .and_then(|v| v.as_str())
-                .map(|s| s.chars().take(300).collect::<String>());
-            let dl = val
-                .get("assets")
-                .and_then(|a| a.as_array())
-                .and_then(|arr| {
-                    arr.iter().find_map(|item| {
-                        let name = item.get("name")?.as_str()?;
-                        if name == "we-kde-helper"
-                            || name.ends_with(".AppImage")
-                            || name.contains("we-kde-helper-linux")
-                        {
-                            item.get("browser_download_url")
-                                .and_then(|u| u.as_str())
-                                .map(|s| s.to_string())
-                        } else {
-                            None
-                        }
-                    })
-                });
-            (tag, dl, body)
-        }
-        Err(_) => (None, None, None), // No release published yet is not a fatal error
-    };
+    // 2. Check latest App GitHub Release via redirect URL (no GitHub API rate limit)
+    let app_repo = format!("{}/{}", REPO_OWNER, REPO_NAME);
+    let latest_app_tag = github_latest_release_tag(&app_repo).ok();
+    let app_download_url = latest_app_tag.as_ref().map(|tag| {
+        format!(
+            "https://github.com/{}/{}/releases/download/{}/we-kde-helper",
+            REPO_OWNER, REPO_NAME, tag
+        )
+    });
 
     let app_update_available = latest_app_tag
         .as_deref()
         .map(|tag| is_newer_version(tag, APP_VERSION))
         .unwrap_or(false);
 
-    // 3. Check latest CaptSilver KDE Plugin release
-    let plugin_url = format!("https://api.github.com/repos/{}/releases/latest", PLUGIN_REPO);
-    let latest_plugin_tag = match curl_json(&plugin_url) {
-        Ok(val) => val
-            .get("tag_name")
-            .and_then(|v| v.as_str())
-            .map(|s| s.to_string()),
+    // 3. Check latest CaptSilver KDE Plugin release via redirect URL (no API rate limit)
+    let latest_plugin_tag = match github_latest_release_tag(PLUGIN_REPO) {
+        Ok(tag) => Some(tag),
         Err(e) => {
             errors.push(format!("Plugin check: {}", e));
             None
@@ -330,11 +313,11 @@ fn check_updates() -> UpdateStatus {
         latest_app_tag,
         app_update_available,
         app_download_url,
-        app_release_notes,
+        app_release_notes: None,
         local_commit,
         remote_commit,
-        remote_commit_message,
-        remote_commit_date,
+        remote_commit_message: None,
+        remote_commit_date: None,
         repo_update_available,
         installed_plugin_version,
         latest_plugin_tag,
@@ -388,66 +371,38 @@ fn update_repository() -> ActionResult {
 
 #[tauri::command]
 fn update_app() -> ActionResult {
-    let rel_url = format!(
-        "https://api.github.com/repos/{}/{}/releases/latest",
-        REPO_OWNER, REPO_NAME
-    );
-
     let bin_path = home_dir().join(".local/bin/we-kde-helper");
     let tmp_path = home_dir().join(".local/bin/we-kde-helper.new");
+    let app_repo = format!("{}/{}", REPO_OWNER, REPO_NAME);
 
-    if let Ok(val) = curl_json(&rel_url) {
-        let dl_url = val
-            .get("assets")
-            .and_then(|a| a.as_array())
-            .and_then(|arr| {
-                arr.iter().find_map(|item| {
-                    let name = item.get("name")?.as_str()?;
-                    if name == "we-kde-helper"
-                        || name.ends_with(".AppImage")
-                        || name.contains("we-kde-helper-linux")
-                    {
-                        item.get("browser_download_url")
-                            .and_then(|u| u.as_str())
-                            .map(|s| s.to_string())
-                    } else {
-                        None
-                    }
-                })
-            });
-
-        if let Some(url) = dl_url {
-            if let Some(parent) = bin_path.parent() {
-                let _ = fs::create_dir_all(parent);
+    if let Ok(tag) = github_latest_release_tag(&app_repo) {
+        let url = format!(
+            "https://github.com/{}/{}/releases/download/{}/we-kde-helper",
+            REPO_OWNER, REPO_NAME, tag
+        );
+        if let Some(parent) = bin_path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let tmp_str = tmp_path.to_string_lossy().to_string();
+        if run_cmd("curl", &["-fL", "-o", &tmp_str, &url]).is_ok() {
+            let _ = run_cmd("chmod", &["+x", &tmp_str]);
+            if let Err(e) = fs::rename(&tmp_path, &bin_path) {
+                return ActionResult {
+                    ok: false,
+                    message: "Erro ao substituir o binário do aplicativo.".to_string(),
+                    output: e.to_string(),
+                    needs_restart: false,
+                };
             }
-            let tmp_str = tmp_path.to_string_lossy().to_string();
-            match run_cmd("curl", &["-fL", "-o", &tmp_str, &url]) {
-                Ok(_) => {
-                    let _ = run_cmd("chmod", &["+x", &tmp_str]);
-                    if let Err(e) = fs::rename(&tmp_path, &bin_path) {
-                        return ActionResult {
-                            ok: false,
-                            message: "Erro ao substituir o binário do aplicativo.".to_string(),
-                            output: e.to_string(),
-                            needs_restart: false,
-                        };
-                    }
-                    return ActionResult {
-                        ok: true,
-                        message: "Aplicativo atualizado! Feche e abra novamente para usar a nova versão.".to_string(),
-                        output: format!("Baixado de {}", url),
-                        needs_restart: true,
-                    };
-                }
-                Err(e) => {
-                    return ActionResult {
-                        ok: false,
-                        message: "Erro ao baixar nova versão do aplicativo.".to_string(),
-                        output: e,
-                        needs_restart: false,
-                    };
-                }
-            }
+            return ActionResult {
+                ok: true,
+                message: format!(
+                    "Aplicativo atualizado para {}! Feche e abra novamente para usar a nova versão.",
+                    tag
+                ),
+                output: format!("Baixado de {}", url),
+                needs_restart: true,
+            };
         }
     }
 
@@ -499,52 +454,69 @@ fn update_app() -> ActionResult {
 
 #[tauri::command]
 fn install_or_update_plugin() -> ActionResult {
-    let url = format!("https://api.github.com/repos/{}/releases/latest", PLUGIN_REPO);
-    let val = match curl_json(&url) {
-        Ok(v) => v,
-        Err(e) => {
+    let tmp_pkg = "/tmp/wallpaper-engine-kde-plugin-latest.pkg.tar.zst";
+    let mut downloaded = false;
+
+    // 1. Try direct deterministic download via redirect tag (zero GitHub API rate limit)
+    if let Ok(tag) = github_latest_release_tag(PLUGIN_REPO) {
+        let ver = tag.trim_start_matches('v');
+        let direct_url = format!(
+            "https://github.com/{}/releases/download/{}/wallpaper-engine-kde-plugin-{}-1-x86_64.pkg.tar.zst",
+            PLUGIN_REPO, tag, ver
+        );
+        if run_cmd("curl", &["-fL", "-o", tmp_pkg, &direct_url]).is_ok() {
+            downloaded = true;
+        }
+    }
+
+    // 2. Fallback to GitHub API if asset naming ever changes
+    if !downloaded {
+        let url = format!("https://api.github.com/repos/{}/releases/latest", PLUGIN_REPO);
+        let val = match curl_json(&url) {
+            Ok(v) => v,
+            Err(e) => {
+                return ActionResult {
+                    ok: false,
+                    message: "Falha ao consultar releases do CaptSilver.".to_string(),
+                    output: e,
+                    needs_restart: false,
+                };
+            }
+        };
+
+        let pkg_url = val
+            .get("assets")
+            .and_then(|a| a.as_array())
+            .and_then(|arr| {
+                arr.iter().find_map(|item| {
+                    let name = item.get("name")?.as_str()?;
+                    if name.ends_with(".pkg.tar.zst") {
+                        item.get("browser_download_url")
+                            .and_then(|u| u.as_str())
+                            .map(|s| s.to_string())
+                    } else {
+                        None
+                    }
+                })
+            });
+
+        let Some(pkg_url) = pkg_url else {
             return ActionResult {
                 ok: false,
-                message: "Falha ao consultar releases do CaptSilver.".to_string(),
+                message: "Pacote .pkg.tar.zst não encontrado na última release.".to_string(),
+                output: url,
+                needs_restart: false,
+            };
+        };
+
+        if let Err(e) = run_cmd("curl", &["-fL", "-o", tmp_pkg, &pkg_url]) {
+            return ActionResult {
+                ok: false,
+                message: "Erro ao baixar o pacote do plugin.".to_string(),
                 output: e,
                 needs_restart: false,
             };
         }
-    };
-
-    let pkg_url = val
-        .get("assets")
-        .and_then(|a| a.as_array())
-        .and_then(|arr| {
-            arr.iter().find_map(|item| {
-                let name = item.get("name")?.as_str()?;
-                if name.ends_with(".pkg.tar.zst") {
-                    item.get("browser_download_url")
-                        .and_then(|u| u.as_str())
-                        .map(|s| s.to_string())
-                } else {
-                    None
-                }
-            })
-        });
-
-    let Some(pkg_url) = pkg_url else {
-        return ActionResult {
-            ok: false,
-            message: "Pacote .pkg.tar.zst não encontrado na última release.".to_string(),
-            output: url,
-            needs_restart: false,
-        };
-    };
-
-    let tmp_pkg = "/tmp/wallpaper-engine-kde-plugin-latest.pkg.tar.zst";
-    if let Err(e) = run_cmd("curl", &["-fL", "-o", tmp_pkg, &pkg_url]) {
-        return ActionResult {
-            ok: false,
-            message: "Erro ao baixar o pacote do plugin.".to_string(),
-            output: e,
-            needs_restart: false,
-        };
     }
 
     // Remove stale ~/.local copy that can shadow /usr/share and cause blank config screen
