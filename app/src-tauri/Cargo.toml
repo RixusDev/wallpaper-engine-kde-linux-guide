@@ -1,6 +1,6 @@
 [package]
 name = "we-kde-helper"
-version = "1.0.0"
+version = "1.1.0"
 description = "Desktop helper for Wallpaper Engine on KDE Plasma 6 (Linux)"
 authors = ["RixusDev"]
 license = "MIT"

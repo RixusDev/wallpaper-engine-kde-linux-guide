@@ -3,28 +3,40 @@ set -euo pipefail
 
 BIN_DIR="${HOME}/.local/bin"
 ICON_DIR="${HOME}/.local/share/icons/hicolor/256x256/apps"
+PIX_DIR="${HOME}/.local/share/pixmaps"
 APP_DIR="${HOME}/.local/share/applications"
 REPO_API="https://api.github.com/repos/RixusDev/wallpaper-engine-kde-linux-guide/releases/latest"
+ICON_URL="https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-guide/main/app/src-tauri/icons/icon.png"
 
-mkdir -p "$BIN_DIR" "$ICON_DIR" "$APP_DIR"
+mkdir -p "$BIN_DIR" "$ICON_DIR" "$PIX_DIR" "$APP_DIR"
 
 echo "Baixando última versão do Wallpaper Engine KDE Helper..."
 DL_URL=$(curl -fsSL -H "User-Agent: we-kde-helper" "$REPO_API" | grep -oE 'https://github.com/[^"]+/we-kde-helper' | head -n 1 || true)
 
 if [ -n "$DL_URL" ]; then
-    curl -fL -o "${BIN_DIR}/we-kde-helper" "$DL_URL"
-    chmod +x "${BIN_DIR}/we-kde-helper"
-else
+    curl -fL -o "${BIN_DIR}/we-kde-helper.new" "$DL_URL"
+    chmod +x "${BIN_DIR}/we-kde-helper.new"
+    mv "${BIN_DIR}/we-kde-helper.new" "${BIN_DIR}/we-kde-helper"
+elif [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "$(dirname "${BASH_SOURCE[0]}")/../app/src-tauri/Cargo.toml" ]; then
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    MANIFEST="${SCRIPT_DIR}/../app/src-tauri/Cargo.toml"
     echo "Release pré-compilada não encontrada; compilando a partir do código-fonte com cargo..."
-    cargo build --release --manifest-path "$MANIFEST"
+    cargo build --release --manifest-path "${SCRIPT_DIR}/../app/src-tauri/Cargo.toml"
     install -m 755 "${SCRIPT_DIR}/../app/src-tauri/target/release/we-kde-helper" "${BIN_DIR}/we-kde-helper"
+else
+    echo "Erro: não foi possível encontrar o binário na última Release do GitHub."
+    exit 1
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -f "${SCRIPT_DIR}/../app/src-tauri/icons/icon.png" ]; then
+# Instala o ícone (local se clonado, ou baixa direto do GitHub se rodado via curl | bash)
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "$(dirname "${BASH_SOURCE[0]}")/../app/src-tauri/icons/icon.png" ]; then
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     cp "${SCRIPT_DIR}/../app/src-tauri/icons/icon.png" "${ICON_DIR}/we-kde-helper.png"
+else
+    curl -fsSL -o "${ICON_DIR}/we-kde-helper.png" "$ICON_URL" || true
+fi
+
+if [ -f "${ICON_DIR}/we-kde-helper.png" ]; then
+    cp "${ICON_DIR}/we-kde-helper.png" "${PIX_DIR}/we-kde-helper.png"
 fi
 
 cat > "${APP_DIR}/we-kde-helper.desktop" <<EOF
@@ -42,6 +54,6 @@ StartupWMClass=we-kde-helper
 EOF
 
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APP_DIR" || true
-command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 >/dev/null 2>&1 || true
+command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
 
 echo "Instalado! Procure por 'Wallpaper Engine KDE Helper' no menu de aplicativos."

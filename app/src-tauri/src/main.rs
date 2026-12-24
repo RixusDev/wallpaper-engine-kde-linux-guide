@@ -13,6 +13,7 @@ const REPO_WEB_URL: &str = "https://github.com/RixusDev/wallpaper-engine-kde-lin
 const PLUGIN_REPO: &str = "CaptSilver/wallpaper-engine-kde-plugin";
 const WE_PLUGIN_ID: &str = "com.github.captsilver.wallpaperEngineKde";
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+const ICON_PNG: &[u8] = include_bytes!("../icons/icon.png");
 
 #[derive(Serialize)]
 struct SystemStatus {
@@ -683,6 +684,181 @@ fn clear_cache_and_restart() -> ActionResult {
 }
 
 #[tauri::command]
+fn uninstall_repository() -> ActionResult {
+    let dir = repo_dir();
+    if !dir.exists() {
+        return ActionResult {
+            ok: true,
+            message: "Repositório local já não existe.".to_string(),
+            output: String::new(),
+            needs_restart: false,
+        };
+    }
+    match fs::remove_dir_all(&dir) {
+        Ok(_) => ActionResult {
+            ok: true,
+            message: "Repositório local removido com sucesso.".to_string(),
+            output: dir.to_string_lossy().to_string(),
+            needs_restart: false,
+        },
+        Err(e) => ActionResult {
+            ok: false,
+            message: "Erro ao remover repositório local.".to_string(),
+            output: e.to_string(),
+            needs_restart: false,
+        },
+    }
+}
+
+#[tauri::command]
+fn uninstall_plugin() -> ActionResult {
+    let stale = home_dir().join(format!(".local/share/plasma/wallpapers/{}", WE_PLUGIN_ID));
+    if stale.exists() {
+        let _ = fs::remove_dir_all(&stale);
+    }
+    match run_cmd("pkexec", &["pacman", "-Rns", "--noconfirm", "wallpaper-engine-kde-plugin"]) {
+        Ok(out) => {
+            let _ = fs::remove_dir_all(home_dir().join(".cache/wescene-renderer"));
+            let _ = run_cmd("systemctl", &["--user", "restart", "plasma-plasmashell.service"]);
+            ActionResult {
+                ok: true,
+                message: "Plugin KDE desinstalado e Plasma reiniciado!".to_string(),
+                output: out,
+                needs_restart: false,
+            }
+        }
+        Err(e) => ActionResult {
+            ok: false,
+            message: "Falha ao desinstalar o plugin via pacman.".to_string(),
+            output: e,
+            needs_restart: false,
+        },
+    }
+}
+
+#[tauri::command]
+fn remove_lc_numeric_fix() -> ActionResult {
+    let file = home_dir().join(".config/systemd/user/plasma-plasmashell.service.d/lc_numeric.conf");
+    if file.exists() {
+        if let Err(e) = fs::remove_file(&file) {
+            return ActionResult {
+                ok: false,
+                message: "Erro ao remover lc_numeric.conf.".to_string(),
+                output: e.to_string(),
+                needs_restart: false,
+            };
+        }
+    }
+    let _ = run_cmd("systemctl", &["--user", "daemon-reload"]);
+    match run_cmd("systemctl", &["--user", "restart", "plasma-plasmashell.service"]) {
+        Ok(out) => ActionResult {
+            ok: true,
+            message: "Fix LC_NUMERIC=C removido e Plasma reiniciado!".to_string(),
+            output: out,
+            needs_restart: false,
+        },
+        Err(e) => ActionResult {
+            ok: false,
+            message: "Arquivo removido, mas falhou ao reiniciar o Plasma.".to_string(),
+            output: e,
+            needs_restart: false,
+        },
+    }
+}
+
+#[tauri::command]
+fn uninstall_game_mode() -> ActionResult {
+    let home = home_dir();
+    let script = home.join(".local/bin/wallpaper-game-mode.sh");
+    let desktop = home.join(".local/share/applications/wallpaper-game-mode.desktop");
+
+    let _ = run_cmd(
+        "gdbus",
+        &[
+            "call",
+            "--session",
+            "--dest",
+            "org.kde.kglobalaccel",
+            "--object-path",
+            "/kglobalaccel",
+            "--method",
+            "org.kde.KGlobalAccel.unregister",
+            "wallpaper-game-mode.desktop",
+            "_launch",
+        ],
+    );
+    if script.exists() {
+        let _ = fs::remove_file(&script);
+    }
+    if desktop.exists() {
+        let _ = fs::remove_file(&desktop);
+    }
+    let _ = run_cmd("kbuildsycoca6", &[]);
+
+    ActionResult {
+        ok: true,
+        message: "Modo Jogo e atalho global removidos com sucesso!".to_string(),
+        output: "Script, .desktop e atalho global desregistrados.".to_string(),
+        needs_restart: false,
+    }
+}
+
+#[tauri::command]
+fn uninstall_all_safe() -> ActionResult {
+    let home = home_dir();
+    let mut logs: Vec<String> = Vec::new();
+
+    // 1. Remove Game Mode + global shortcut
+    let gm = uninstall_game_mode();
+    logs.push(format!("[Modo Jogo] {}", gm.message));
+
+    // 2. Remove LC_NUMERIC=C drop-in
+    let lc_file = home.join(".config/systemd/user/plasma-plasmashell.service.d/lc_numeric.conf");
+    if lc_file.exists() {
+        let _ = fs::remove_file(&lc_file);
+        let _ = run_cmd("systemctl", &["--user", "daemon-reload"]);
+        logs.push("[LC_NUMERIC] Drop-in removido.".to_string());
+    }
+
+    // 3. Remove local repo clone
+    let rdir = repo_dir();
+    if rdir.exists() {
+        let _ = fs::remove_dir_all(&rdir);
+        logs.push("[Repositório] Cópia local removida.".to_string());
+    }
+
+    // 4. Remove shader cache
+    let cache = home.join(".cache/wescene-renderer");
+    if cache.exists() {
+        let _ = fs::remove_dir_all(&cache);
+        logs.push("[Cache] ~/.cache/wescene-renderer limpo.".to_string());
+    }
+
+    // 5. Remove this app's desktop entry, icons, and binary (safe on Linux while running)
+    for p in [
+        home.join(".local/share/applications/we-kde-helper.desktop"),
+        home.join(".local/share/icons/hicolor/256x256/apps/we-kde-helper.png"),
+        home.join(".local/share/pixmaps/we-kde-helper.png"),
+        home.join(".local/bin/we-kde-helper"),
+    ] {
+        if p.exists() {
+            let _ = fs::remove_file(&p);
+        }
+    }
+    let _ = run_cmd("update-desktop-database", &[&home.join(".local/share/applications").to_string_lossy()]);
+    let _ = run_cmd("kbuildsycoca6", &[]);
+    let _ = run_cmd("systemctl", &["--user", "restart", "plasma-plasmashell.service"]);
+    logs.push("[App] Binário, ícone e atalho removidos. Wallpapers do Steam preservados.".to_string());
+
+    ActionResult {
+        ok: true,
+        message: "Desinstalação segura concluída! Você já pode fechar esta janela.".to_string(),
+        output: logs.join("\n"),
+        needs_restart: true,
+    }
+}
+
+#[tauri::command]
 fn open_url(url: String) -> ActionResult {
     if !url.starts_with("https://github.com/") {
         return ActionResult {
@@ -708,7 +884,52 @@ fn open_url(url: String) -> ActionResult {
     }
 }
 
+fn ensure_desktop_shortcut() {
+    let home = home_dir();
+    let app_dir = home.join(".local/share/applications");
+    let desktop_path = app_dir.join("we-kde-helper.desktop");
+    if desktop_path.exists() {
+        return;
+    }
+
+    let icon_dir = home.join(".local/share/icons/hicolor/256x256/apps");
+    let pix_dir = home.join(".local/share/pixmaps");
+    let icon_path = icon_dir.join("we-kde-helper.png");
+
+    let _ = fs::create_dir_all(&app_dir);
+    let _ = fs::create_dir_all(&icon_dir);
+    let _ = fs::create_dir_all(&pix_dir);
+    let _ = fs::write(&icon_path, ICON_PNG);
+    let _ = fs::write(pix_dir.join("we-kde-helper.png"), ICON_PNG);
+
+    let exec_path = env::var("APPIMAGE")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .or_else(|| env::current_exe().ok().map(|p| p.to_string_lossy().to_string()))
+        .unwrap_or_else(|| home.join(".local/bin/we-kde-helper").to_string_lossy().to_string());
+
+    let desktop_content = format!(
+        "[Desktop Entry]\n\
+         Type=Application\n\
+         Name=Wallpaper Engine KDE Helper\n\
+         GenericName=Wallpaper Engine KDE Manager\n\
+         Comment=Install, optimize, and update Wallpaper Engine on KDE Plasma 6\n\
+         Exec={}\n\
+         Icon={}\n\
+         Terminal=false\n\
+         Categories=Utility;Settings;System;\n\
+         Keywords=wallpaper;kde;plasma;vram;game mode;\n\
+         StartupWMClass=we-kde-helper\n",
+        exec_path,
+        icon_path.to_string_lossy()
+    );
+    let _ = fs::write(&desktop_path, desktop_content);
+    let _ = run_cmd("update-desktop-database", &[&app_dir.to_string_lossy()]);
+    let _ = run_cmd("kbuildsycoca6", &[]);
+}
+
 fn main() {
+    ensure_desktop_shortcut();
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             get_system_status,
@@ -716,10 +937,15 @@ fn main() {
             update_repository,
             update_app,
             install_or_update_plugin,
+            uninstall_plugin,
+            uninstall_repository,
             apply_lc_numeric_fix,
+            remove_lc_numeric_fix,
             install_game_mode,
+            uninstall_game_mode,
             toggle_game_mode,
             clear_cache_and_restart,
+            uninstall_all_safe,
             open_url,
         ])
         .run(tauri::generate_context!())

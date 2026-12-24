@@ -28,11 +28,12 @@ Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicati
 - Painel com status em tempo real (versão do plugin KDE, commit local do repositório, `LC_NUMERIC=C`, Modo Jogo e uso ao vivo de GPU/VRAM).
 - Botões de 1 clique para instalar/atualizar o `CaptSilver/wallpaper-engine-kde-plugin`, aplicar `LC_NUMERIC=C`, instalar/alternar o Modo Jogo e limpar o cache de shaders.
 
-### Instalação rápida
-Baixe o binário pronto `we-kde-helper` na aba **[Releases do GitHub](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)**, ou clone e rode:
+### Instalação rápida (1 comando)
+Instala o binário, o ícone e o atalho no menu do KDE com um único comando:
 ```bash
-./scripts/install-app.sh
+curl -fsSL https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-guide/main/scripts/install-app.sh | bash
 ```
+Ou baixe o **`.AppImage`** / binário `we-kde-helper` direto na aba **[Releases do GitHub](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)** (na primeira abertura, o próprio aplicativo cria automaticamente o ícone e o atalho no menu do KDE).
 
 ---
 
