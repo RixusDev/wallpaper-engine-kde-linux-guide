@@ -2,6 +2,17 @@
 
 All notable changes to **WallOff** (formerly *Wallpaper Engine KDE Helper*) and the accompanying scripts are documented here.
 
+## [1.4.3] - 2026-12-25
+
+### Added
+- **App update restart notice & 1-click Restart Now**: after updating WallOff via **Update App** or **Update All**, displays a confirmation dialog and a persistent top banner reminding the user to restart the app to load the new version, with a 1-click **Restart Now** button that launches the updated binary (native or `.AppImage`) and exits the old instance cleanly.
+- **Safe System Cache & Temp Cleanup (Maintenance + Gamer tab)**:
+  - **Maintenance tab**: added 3 safe cleanup buttons (**Clear Cache**, **Clear Temp Files**, and **Clear Cache + Temp**) that clean only safe regenerable caches (`wescene-renderer`, `qmlcache`, `thumbnails`, Mesa/NVIDIA shader caches) and stale user-owned non-runtime files in `/tmp` (strictly skipping hidden files, sockets, Wayland/X11/audio/session files, and never touching wallpapers or personal data), reporting exact MB freed inline.
+  - **Gamer tab**: added **Clear Gamer Cache/Temp** to clear `wescene-renderer` shader cache, WallOff temp files, and saved VRAM benchmark history/measurements without touching active Game Mode state or preferences.
+
+### Changed
+- **Standalone `app/ui/i18n.json` + eval-free CI**: extracted all PT/EN/ES translations out of `app/ui/app.js` into `app/ui/i18n.json` and replaced `eval(...)` in `.github/workflows/ci.yml` with pure `JSON.parse()` plus automated validation of all `data-i18n` references in `index.html`.
+
 ## [1.4.2] - 2026-12-25
 
 ### Added

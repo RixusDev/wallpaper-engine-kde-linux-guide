@@ -1,15 +1,17 @@
 use crate::common::{
-    clamp_restore_delay, home_dir, median_u64, repo_dir, restart_plasmashell, run_cmd,
-    shortcut_to_qt_keycodes, ActionResult, PLASMA_GET_DESKTOPS_JS, WE_PLUGIN_ID,
+    clamp_restore_delay, format_freed_mb, home_dir, is_safe_tmp_filename, median_u64, repo_dir,
+    restart_plasmashell, run_cmd, shortcut_to_qt_keycodes, ActionResult, PLASMA_GET_DESKTOPS_JS,
+    WE_PLUGIN_ID,
 };
 use crate::status::{is_game_mode_active, read_gpu_metrics};
 use crate::update::update_repository_sync;
 use serde::Serialize;
 use std::fs;
-use std::path::PathBuf;
+use std::os::unix::fs::MetadataExt;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 const GAME_MODE_SCRIPT: &str = include_str!("../../../scripts/wallpaper-game-mode.sh");
 const AUTO_GAME_SCRIPT: &str = include_str!("../../../scripts/we-kde-autogame.sh");
@@ -815,6 +817,294 @@ pub fn clear_cache_and_restart_sync() -> ActionResult {
             e,
         ),
     }
+}
+
+fn dir_size_bytes(path: &Path) -> u64 {
+    let Ok(meta) = fs::symlink_metadata(path) else {
+        return 0;
+    };
+    if meta.file_type().is_symlink() {
+        return 0;
+    }
+    if meta.is_file() {
+        return meta.len();
+    }
+    if meta.is_dir() {
+        let Ok(entries) = fs::read_dir(path) else {
+            return 0;
+        };
+        return entries
+            .flatten()
+            .map(|e| dir_size_bytes(&e.path()))
+            .sum();
+    }
+    0
+}
+
+fn remove_dir_contents_safe(dir: &Path) -> (u64, usize) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return (0, 0);
+    };
+    let mut freed: u64 = 0;
+    let mut count: usize = 0;
+    for entry in entries.flatten() {
+        let p = entry.path();
+        let Ok(meta) = fs::symlink_metadata(&p) else {
+            continue;
+        };
+        if meta.file_type().is_symlink() {
+            continue;
+        }
+        let sz = dir_size_bytes(&p);
+        let removed = if meta.is_dir() {
+            fs::remove_dir_all(&p).is_ok()
+        } else if meta.is_file() {
+            fs::remove_file(&p).is_ok()
+        } else {
+            false
+        };
+        if removed {
+            freed = freed.saturating_add(sz);
+            count += 1;
+        }
+    }
+    (freed, count)
+}
+
+fn current_uid() -> Option<u32> {
+    fs::metadata(home_dir()).ok().map(|m| m.uid())
+}
+
+fn clean_safe_cache_internal() -> (u64, usize, Vec<String>) {
+    let cache_root = home_dir().join(".cache");
+    let targets = [
+        "wescene-renderer",
+        "qmlcache",
+        "thumbnails",
+        "mesa_shader_cache",
+        "mesa_shader_cache_db",
+        "nvidia/GLCache",
+    ];
+    let mut freed: u64 = 0;
+    let mut items: usize = 0;
+    let mut cleaned_names = Vec::new();
+
+    for rel in targets {
+        let dir = cache_root.join(rel);
+        if dir.is_dir() {
+            let (b, c) = remove_dir_contents_safe(&dir);
+            if c > 0 {
+                freed = freed.saturating_add(b);
+                items += c;
+                cleaned_names.push(format!("~/.cache/{} ({})", rel, format_freed_mb(b)));
+            }
+        }
+    }
+    (freed, items, cleaned_names)
+}
+
+fn clean_safe_temp_internal() -> (u64, usize, Vec<String>) {
+    let mut freed: u64 = 0;
+    let mut items: usize = 0;
+    let mut details = Vec::new();
+
+    // 1. Known WallOff / plugin leftover files
+    let known_files = [
+        PathBuf::from("/tmp/wallpaper-engine-kde-plugin-latest.pkg.tar.zst"),
+        home_dir().join(".local/bin/we-kde-helper.new"),
+    ];
+    for p in known_files {
+        if let Ok(meta) = fs::symlink_metadata(&p) {
+            if meta.is_file() {
+                let sz = meta.len();
+                if fs::remove_file(&p).is_ok() {
+                    freed = freed.saturating_add(sz);
+                    items += 1;
+                    details.push(p.to_string_lossy().to_string());
+                }
+            }
+        }
+    }
+
+    // 2. Stale user-owned safe regular files in /tmp (> 24h old, never sockets/hidden/session files)
+    if let (Some(uid), Ok(entries)) = (current_uid(), fs::read_dir("/tmp")) {
+        let now = SystemTime::now();
+        let min_age = Duration::from_secs(24 * 60 * 60);
+        let mut stale_count = 0usize;
+        let mut stale_bytes = 0u64;
+
+        for entry in entries.flatten() {
+            let p = entry.path();
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !is_safe_tmp_filename(&name) {
+                continue;
+            }
+            let Ok(meta) = fs::symlink_metadata(&p) else {
+                continue;
+            };
+            if !meta.is_file() || meta.uid() != uid {
+                continue;
+            }
+            let is_walloff_tmp =
+                name.starts_with("we-kde-helper") || name.starts_with("walloff");
+            let is_old = meta
+                .modified()
+                .ok()
+                .and_then(|m| now.duration_since(m).ok())
+                .map(|age| age >= min_age)
+                .unwrap_or(false);
+            if !is_walloff_tmp && !is_old {
+                continue;
+            }
+            let sz = meta.len();
+            if fs::remove_file(&p).is_ok() {
+                freed = freed.saturating_add(sz);
+                items += 1;
+                stale_count += 1;
+                stale_bytes = stale_bytes.saturating_add(sz);
+            }
+        }
+        if stale_count > 0 {
+            details.push(format!(
+                "/tmp: {} arquivo(s) ({})",
+                stale_count,
+                format_freed_mb(stale_bytes)
+            ));
+        }
+    }
+
+    (freed, items, details)
+}
+
+pub fn clear_safe_cache_sync() -> ActionResult {
+    let (freed, items, details) = clean_safe_cache_internal();
+    let mb = format_freed_mb(freed);
+    if items == 0 {
+        return ActionResult::ok(
+            "Nenhum arquivo de cache para limpar (tudo já está limpo).",
+            "No cache files to clean (already clean).",
+            String::new(),
+        );
+    }
+    ActionResult::ok(
+        format!("Cache limpo com segurança! {} liberados ({} itens).", mb, items),
+        format!("Cache safely cleared! {} freed ({} items).", mb, items),
+        details.join("\n"),
+    )
+}
+
+pub fn clear_safe_temp_sync() -> ActionResult {
+    let (freed, items, details) = clean_safe_temp_internal();
+    let mb = format_freed_mb(freed);
+    if items == 0 {
+        return ActionResult::ok(
+            "Nenhum arquivo temporário seguro para remover no momento.",
+            "No safe temporary files to remove right now.",
+            String::new(),
+        );
+    }
+    ActionResult::ok(
+        format!(
+            "Arquivos temporários limpos com segurança! {} liberados ({} arquivos).",
+            mb, items
+        ),
+        format!(
+            "Temporary files safely cleared! {} freed ({} files).",
+            mb, items
+        ),
+        details.join("\n"),
+    )
+}
+
+pub fn clear_cache_and_temp_sync() -> ActionResult {
+    let (c_freed, c_items, mut details) = clean_safe_cache_internal();
+    let (t_freed, t_items, t_details) = clean_safe_temp_internal();
+    details.extend(t_details);
+    let total_freed = c_freed.saturating_add(t_freed);
+    let total_items = c_items + t_items;
+    let mb = format_freed_mb(total_freed);
+    if total_items == 0 {
+        return ActionResult::ok(
+            "Cache e arquivos temporários já estão limpos!",
+            "Cache and temporary files are already clean!",
+            String::new(),
+        );
+    }
+    ActionResult::ok(
+        format!(
+            "Cache e temporários limpos com segurança! {} liberados ({} itens).",
+            mb, total_items
+        ),
+        format!(
+            "Cache and temporary files safely cleared! {} freed ({} items).",
+            mb, total_items
+        ),
+        details.join("\n"),
+    )
+}
+
+pub fn clear_gamer_cache_sync() -> ActionResult {
+    let mut freed: u64 = 0;
+    let mut items: usize = 0;
+    let mut details = Vec::new();
+
+    // 1. Wallpaper Engine shader cache
+    let we_cache = home_dir().join(".cache/wescene-renderer");
+    if we_cache.is_dir() {
+        let (b, c) = remove_dir_contents_safe(&we_cache);
+        if c > 0 {
+            freed = freed.saturating_add(b);
+            items += c;
+            details.push(format!("~/.cache/wescene-renderer ({})", format_freed_mb(b)));
+        }
+    }
+
+    // 2. Last VRAM benchmark / session saved measurement (never touches active game-mode-state.txt or settings)
+    let last_vram = home_dir().join(".local/state/we-kde-helper/last-vram-saved.txt");
+    if let Ok(meta) = fs::symlink_metadata(&last_vram) {
+        if meta.is_file() {
+            let sz = meta.len();
+            if fs::remove_file(&last_vram).is_ok() {
+                freed = freed.saturating_add(sz);
+                items += 1;
+                details.push("~/.local/state/we-kde-helper/last-vram-saved.txt".to_string());
+            }
+        }
+    }
+
+    // 3. Any WallOff temp files in /tmp
+    if let (Some(uid), Ok(entries)) = (current_uid(), fs::read_dir("/tmp")) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !(name.starts_with("we-kde-helper") || name.starts_with("walloff")) {
+                continue;
+            }
+            let p = entry.path();
+            if let Ok(meta) = fs::symlink_metadata(&p) {
+                if meta.is_file() && meta.uid() == uid {
+                    let sz = meta.len();
+                    if fs::remove_file(&p).is_ok() {
+                        freed = freed.saturating_add(sz);
+                        items += 1;
+                        details.push(p.to_string_lossy().to_string());
+                    }
+                }
+            }
+        }
+    }
+
+    let mb = format_freed_mb(freed);
+    ActionResult::ok(
+        format!(
+            "Cache e dados temporários da aba Gamer limpos ({} liberados, {} itens + histórico de testes zerado).",
+            mb, items
+        ),
+        format!(
+            "Gamer tab cache & test temporary data cleared ({} freed, {} items + benchmark history cleared).",
+            mb, items
+        ),
+        details.join("\n"),
+    )
 }
 
 pub fn open_url_sync(url: String) -> ActionResult {

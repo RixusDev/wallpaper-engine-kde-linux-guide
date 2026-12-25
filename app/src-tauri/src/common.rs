@@ -338,6 +338,46 @@ pub fn has_vk_device_lost(log: &str) -> bool {
     log.contains("VK_ERROR_DEVICE_LOST")
 }
 
+/// Returns true only for safe non-runtime temporary filenames in /tmp.
+/// Strictly rejects hidden dotfiles, sockets/locks, Wayland/X11/audio/auth/session files.
+pub fn is_safe_tmp_filename(name: &str) -> bool {
+    if name.is_empty() || name.starts_with('.') {
+        return false;
+    }
+    let lower = name.to_ascii_lowercase();
+    let blocked_tokens = [
+        "wayland",
+        "xauth",
+        "x11",
+        "pulse",
+        "pipewire",
+        "dbus",
+        "ssh",
+        "gpg",
+        "systemd",
+        "kio",
+        "plasma",
+        "sddm",
+        "tmux",
+        "screen",
+        "socket",
+        "lock",
+        ".sock",
+        "nvidia",
+        "amdgpu",
+    ];
+    !blocked_tokens.iter().any(|tok| lower.contains(tok))
+}
+
+pub fn format_freed_mb(bytes: u64) -> String {
+    let mb = bytes as f64 / (1024.0 * 1024.0);
+    if mb >= 10.0 {
+        format!("{:.0} MB", mb)
+    } else {
+        format!("{:.1} MB", mb)
+    }
+}
+
 pub fn median_u64(values: &[u64]) -> Option<u64> {
     if values.is_empty() {
         return None;
@@ -450,5 +490,24 @@ mod tests {
             "Dec 25 16:40:12 cachyos plasmashell[1234]: normal startup message"
         ));
         assert!(!has_vk_device_lost(""));
+    }
+
+    #[test]
+    fn test_is_safe_tmp_filename() {
+        assert!(is_safe_tmp_filename("wallpaper-engine-kde-plugin-latest.pkg.tar.zst"));
+        assert!(is_safe_tmp_filename("my-random-export-123.tmp"));
+        assert!(!is_safe_tmp_filename(".X11-unix"));
+        assert!(!is_safe_tmp_filename("wayland-0"));
+        assert!(!is_safe_tmp_filename("pipewire-0"));
+        assert!(!is_safe_tmp_filename("ssh-XXXX1234"));
+        assert!(!is_safe_tmp_filename("plasma-session.lock"));
+        assert!(!is_safe_tmp_filename(""));
+    }
+
+    #[test]
+    fn test_format_freed_mb() {
+        assert_eq!(format_freed_mb(0), "0.0 MB");
+        assert_eq!(format_freed_mb(5 * 1024 * 1024), "5.0 MB");
+        assert_eq!(format_freed_mb(150 * 1024 * 1024), "150 MB");
     }
 }

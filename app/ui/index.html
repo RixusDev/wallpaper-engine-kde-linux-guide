@@ -64,6 +64,15 @@
       </button>
     </nav>
 
+    <!-- Persistent Restart Required Banner (visible across all tabs after app update) -->
+    <div id="banner-restart-app" class="alert-bar alert-success hidden">
+      <div>
+        <strong data-i18n="restart_banner_title">Atualização instalada — reinicie o aplicativo</strong>
+        <span data-i18n="restart_banner_desc">Feche e abra o WallOff novamente (ou clique ao lado) para usar a nova versão.</span>
+      </div>
+      <button id="btn-banner-restart" class="btn btn-accent btn-sm" type="button" data-i18n="btn_restart_now">Reiniciar Agora</button>
+    </div>
+
     <!-- ========================================================= -->
     <!-- TAB 1: INÍCIO (HOME / STATUS)                             -->
     <!-- ========================================================= -->
@@ -164,7 +173,7 @@
       <section class="grid-summary">
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_app">Aplicativo</span>
-          <strong id="val-app">v1.4.2</strong>
+          <strong id="val-app">v1.4.3</strong>
         </div>
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_plugin">Plugin KDE</span>
@@ -406,6 +415,15 @@
             <ul id="bench-history-list" class="bench-history-list"></ul>
           </details>
         </div>
+
+        <!-- Gamer tab cache & test temp cleanup -->
+        <div class="bench-cleanup-row">
+          <div>
+            <span class="bench-cleanup-desc" data-i18n="gamer_cleanup_desc">Limpa o cache de shaders (wescene-renderer) e arquivos temporários/histórico dos testes da aba Gamer.</span>
+            <span id="gamer-cleanup-feedback" class="cleanup-feedback hidden"></span>
+          </div>
+          <button id="btn-clear-gamer-cache" class="btn btn-warn btn-sm" type="button" data-i18n="btn_clear_gamer_cache">🧹 Limpar Cache/Temp Gamer</button>
+        </div>
       </section>
     </main>
 
@@ -527,6 +545,19 @@
             <div class="btn-group">
               <button id="btn-clear-cache" class="btn btn-warn" type="button" data-i18n="btn_clear_cache">Limpar e Reiniciar</button>
             </div>
+          </div>
+
+          <div class="action-item toggle-row-stacked">
+            <div>
+              <h3 data-i18n="act_sys_cleanup_title">Limpeza Segura (Cache e Temporários)</h3>
+              <p data-i18n="act_sys_cleanup_desc">Remove apenas caches seguros regeneráveis (shaders, QML, miniaturas) e arquivos temporários antigos do seu usuário em /tmp. Nunca apaga wallpapers ou arquivos pessoais.</p>
+            </div>
+            <div class="cleanup-actions-row">
+              <button id="btn-clean-cache" class="btn btn-secondary btn-sm" type="button" data-i18n="btn_clean_cache">Apagar Cache</button>
+              <button id="btn-clean-temp" class="btn btn-secondary btn-sm" type="button" data-i18n="btn_clean_temp">Apagar Temporários</button>
+              <button id="btn-clean-both" class="btn btn-warn btn-sm" type="button" data-i18n="btn_clean_both">🧹 Apagar Cache + Temporários</button>
+            </div>
+            <div id="cleanup-feedback" class="cleanup-feedback hidden"></div>
           </div>
         </div>
       </section>
@@ -662,6 +693,16 @@
     <div class="modal-actions">
       <button id="btn-hw-cancel" class="btn btn-ghost" type="button" data-i18n="btn_cancel">Cancelar</button>
       <button id="btn-hw-confirm" class="btn btn-primary" type="button" data-i18n="btn_hw_confirm">Aplicar mesmo assim</button>
+    </div>
+  </dialog>
+
+  <!-- Restart required modal after updating WallOff -->
+  <dialog id="restart-dialog" class="modal">
+    <h3 data-i18n="restart_modal_title">Aplicativo atualizado!</h3>
+    <p id="restart-modal-detail" data-i18n="restart_modal_body">O WallOff foi atualizado com sucesso. Você precisa fechar e abrir o aplicativo novamente para carregar a nova versão.</p>
+    <div class="modal-actions">
+      <button id="btn-modal-restart-later" class="btn btn-ghost" type="button" data-i18n="btn_restart_later">Depois</button>
+      <button id="btn-modal-restart" class="btn btn-accent" type="button" data-i18n="btn_restart_now">Reiniciar Agora</button>
     </div>
   </dialog>
 

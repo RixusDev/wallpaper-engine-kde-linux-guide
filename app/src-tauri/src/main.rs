@@ -146,6 +146,26 @@ async fn clear_cache_and_restart() -> ActionResult {
 }
 
 #[tauri::command]
+async fn clear_safe_cache() -> ActionResult {
+    spawn_action(actions::clear_safe_cache_sync).await
+}
+
+#[tauri::command]
+async fn clear_safe_temp() -> ActionResult {
+    spawn_action(actions::clear_safe_temp_sync).await
+}
+
+#[tauri::command]
+async fn clear_cache_and_temp() -> ActionResult {
+    spawn_action(actions::clear_cache_and_temp_sync).await
+}
+
+#[tauri::command]
+async fn clear_gamer_cache() -> ActionResult {
+    spawn_action(actions::clear_gamer_cache_sync).await
+}
+
+#[tauri::command]
 async fn uninstall_repository() -> ActionResult {
     spawn_action(uninstall::uninstall_repository_sync).await
 }
@@ -173,6 +193,20 @@ async fn uninstall_all_safe() -> ActionResult {
 #[tauri::command]
 async fn open_url(url: String) -> ActionResult {
     spawn_action(move || actions::open_url_sync(url)).await
+}
+
+#[tauri::command]
+fn restart_app(app: tauri::AppHandle) -> Result<(), String> {
+    let target = std::env::var("APPIMAGE")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| common::home_dir().join(".local/bin/we-kde-helper"));
+    std::process::Command::new(&target)
+        .spawn()
+        .map_err(|e| format!("Failed to relaunch {}: {}", target.display(), e))?;
+    app.exit(0);
+    Ok(())
 }
 
 fn main() {
@@ -268,8 +302,13 @@ fn main() {
             toggle_game_mode,
             set_global_pause,
             clear_cache_and_restart,
+            clear_safe_cache,
+            clear_safe_temp,
+            clear_cache_and_temp,
+            clear_gamer_cache,
             uninstall_all_safe,
             open_url,
+            restart_app,
         ])
         .run(tauri::generate_context!())
         .expect("error while running WE KDE Helper");
