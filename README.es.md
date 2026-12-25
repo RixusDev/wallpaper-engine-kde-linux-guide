@@ -29,9 +29,9 @@
 
 #### Capturas de pantalla (datos de ejemplo — v1.4.0)
 
-| Pestaña Gamer y Prueba de VRAM (Español) | Pestaña Inicio (Inglés) |
+| Pestaña Inicio | Pestaña Gamer y Prueba de VRAM |
 | :---: | :---: |
-| ![Interfaz en Español v1.3.0](docs/screenshots/app-es.webp) | ![Pestaña Inicio v1.3.0](docs/screenshots/app-en-home.webp) |
+| ![Pestaña Inicio](docs/screenshots/app-es-home.webp) | ![Pestaña Gamer y Prueba de VRAM](docs/screenshots/app-es.webp) |
 
 ### Instalación rápida (1 comando)
 Instala el binario (con **verificación SHA-256 obligatoria** vía `SHA256SUMS.txt`), icono y acceso directo en el menú de KDE:

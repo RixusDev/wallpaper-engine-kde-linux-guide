@@ -34,9 +34,9 @@ This repository includes **Wallpaper Engine KDE Helper** (`app/`), a lightweight
 
 #### Screenshots (sample data — v1.4.0)
 
-| Home Tab (EN) | Gamer Tab & VRAM Benchmark (EN) | Interface in PT-BR / ES |
-| :---: | :---: | :---: |
-| ![Home Tab EN](docs/screenshots/app-en-home.webp) | ![Gamer Tab EN](docs/screenshots/app-en-gamer.webp) | ![Interface PT-BR](docs/screenshots/app-pt-br.webp) |
+| Home Tab | Gamer Tab & VRAM Benchmark |
+| :---: | :---: |
+| ![Home Tab](docs/screenshots/app-en-home.webp) | ![Gamer Tab & VRAM Benchmark](docs/screenshots/app-en-gamer.webp) |
 
 ### Quick install (1 command)
 Install the binary (with **mandatory fail-closed SHA-256 verification** against `SHA256SUMS.txt`), icon, and KDE menu shortcut in one step:

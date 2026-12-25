@@ -34,9 +34,9 @@ Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicati
 
 #### Capturas de tela (dados de exemplo — v1.4.0)
 
-| Aba Gamer & Teste de VRAM (PT-BR) | Aba Início (EN) | Interface em Espanhol (ES) |
-| :---: | :---: | :---: |
-| ![Aba Gamer PT-BR](docs/screenshots/app-pt-br.webp) | ![Aba Início EN](docs/screenshots/app-en-home.webp) | ![Interface em Espanhol](docs/screenshots/app-es.webp) |
+| Aba Início | Aba Gamer & Teste de VRAM |
+| :---: | :---: |
+| ![Aba Início](docs/screenshots/app-pt-home.webp) | ![Aba Gamer & Teste de VRAM](docs/screenshots/app-pt-br.webp) |
 
 ### Instalação rápida (1 comando)
 Instala o binário (com **verificação SHA-256 obrigatória** via `SHA256SUMS.txt`), o ícone e o atalho no menu do KDE com um único comando:
