@@ -22,26 +22,31 @@
 
 ## Aplicativo Desktop (Recomendado)
 
-Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicativo nativo leve para Linux feito em **Tauri v2 (Rust + HTML/CSS/JS)** para facilitar a instalação e manutenção com 1 clique:
+Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicativo nativo leve para Linux feito em **Tauri v2 (Rust + HTML/CSS/JS)** para facilitar a instalação, configuração e manutenção com 1 clique:
 
-- Verifica automaticamente se há atualização no **repositório Git** e no **próprio aplicativo**, exibindo alertas com botões separados para **Atualizar Repositório** e **Atualizar Aplicativo**.
-- Painel com status em tempo real (versão do plugin KDE, commit local do repositório, `LC_NUMERIC=C`, Modo Jogo e uso ao vivo de GPU/VRAM).
-- Botões de 1 clique para instalar/atualizar o `CaptSilver/wallpaper-engine-kde-plugin`, aplicar `LC_NUMERIC=C`, instalar/alternar o Modo Jogo e limpar o cache de shaders.
+- **Atualizações automáticas e em ordem segura:** verifica atualizações do **repositório Git**, do **plugin KDE** e do **próprio aplicativo** ao abrir e a cada 15 minutos, com botão **Atualizar Tudo (Ordem Segura)** quando houver múltiplas atualizações.
+- **Painel ao vivo + Monitor de GPU/VRAM:** cards de status no topo (Versão do App, Plugin KDE, Repositório Local) e barra separada de GPU/VRAM em tempo real (AMD sysfs + fallback NVIDIA `nvidia-smi`).
+- **Controles (Ativar / Desativar):**
+  - **Modo Jogo Automático:** serviço leve em segundo plano (`we-kde-autogame.service`, `systemd --user`) que detecta jogos Steam/Proton (ignorando o `AppId=431960` do próprio Wallpaper Engine), Gamescope, Wine/Lutris/Heroic e Feral GameMode, ativando/desativando o Modo Jogo sozinho (e bloqueando o controle manual enquanto ligado).
+  - **Modo Jogo Manual:** alterna instantaneamente os wallpapers por monitor (preservando a configuração de cada tela) sem reiniciar o Plasma.
+  - **Pausa Global em Tela Cheia (Multi-monitor):** ativa/desativa `PauseFilterByScreen=false` (`PauseMode=2`) direto pelo app.
+- **Atalho personalizado e diagnóstico:** grave qualquer atalho global para o Modo Jogo direto na interface, copie um relatório de diagnóstico sanitizado (sem dados pessoais) para issues e desinstale itens separadamente ou tudo de forma segura.
+- **Idioma automático (PT-BR / EN):** detecta o idioma do sistema na primeira abertura e salva sua escolha. Veja o histórico completo em [CHANGELOG.md](CHANGELOG.md).
 
-#### Capturas de tela (dados de exemplo)
+#### Capturas de tela (dados de exemplo — v1.2.0)
 
-| Alertas de atualização (PT-BR) | Tudo instalado e atualizado (EN) |
-| :---: | :---: |
-| ![Interface em Português com alertas de atualização](docs/screenshots/app-pt-br.png) | ![Interface com tudo atualizado](docs/screenshots/app-en-uptodate.png) |
+| Visão Geral em Português (PT-BR) | Visão Geral & Modo Automático (EN) | Alertas de Atualização (EN) |
+| :---: | :---: | :---: |
+| ![Interface em Português](docs/screenshots/app-pt-br.webp) | ![Visão Geral em Inglês](docs/screenshots/app-en-overview.webp) | ![Alertas de atualização](docs/screenshots/app-en-updates.webp) |
 
 ### Instalação rápida (1 comando)
-Instala o binário (validando o hash em `SHA256SUMS.txt` quando disponível), o ícone e o atalho no menu do KDE com um único comando:
+Instala o binário (com **verificação SHA-256 obrigatória** via `SHA256SUMS.txt`), o ícone e o atalho no menu do KDE com um único comando:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-guide/main/scripts/install-app.sh | bash
 ```
-Ou baixe o **`.AppImage`** / binário `we-kde-helper` direto na aba **[Releases do GitHub](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)** (na primeira abertura, o próprio aplicativo cria automaticamente o ícone e o atalho no menu do KDE).
+Ou baixe o **`.AppImage`** / binário `we-kde-helper` direto na aba **[Releases do GitHub](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)** (na primeira abertura, o próprio aplicativo cria automaticamente o ícone e o atalho no menu do KDE; auto-update para AppImage também é suportado).
 
-> **Compatibilidade e desinstalação segura:** Testado em **CachyOS / Arch Linux** (KDE Plasma 6 / Wayland). Você pode desinstalar cada item opcional separadamente ou usar o botão **Desinstalar Tudo (Seguro)** dentro do próprio app para remover binário, atalho, ícone, Modo Jogo, `LC_NUMERIC=C`, cache de shaders e o clone local — seus wallpapers do Steam nunca são apagados.
+> **Compatibilidade e desinstalação segura:** Testado em **CachyOS / Arch Linux** (KDE Plasma 6 / Wayland). Você pode desinstalar cada item opcional separadamente ou usar o botão **Desinstalar Tudo (Seguro)** dentro do próprio app para remover binário, atalho, ícone, serviço de Modo Jogo Automático, Modo Jogo, `LC_NUMERIC=C`, cache de shaders e o clone local — seus wallpapers do Steam nunca são apagados.
 
 ---
 

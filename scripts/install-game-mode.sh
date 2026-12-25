@@ -13,7 +13,7 @@ cat > "${APP_DIR}/wallpaper-game-mode.desktop" <<EOF
 Type=Application
 Name=Alternar Modo Jogo (Wallpaper)
 Comment=Alterna os wallpapers entre Wallpaper Engine for KDE e imagem estática para liberar VRAM
-Exec=${BIN_DIR}/wallpaper-game-mode.sh
+Exec="${BIN_DIR}/wallpaper-game-mode.sh"
 Icon=input-gaming
 NoDisplay=true
 Terminal=false

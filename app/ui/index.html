@@ -11,21 +11,88 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-badge" aria-hidden="true">WE</div>
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bgGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0ea5e9"/>
+                <stop offset="100%" stop-color="#1d4ed8"/>
+              </linearGradient>
+              <linearGradient id="ringGrad" x1="12" y1="12" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e0f2fe"/>
+                <stop offset="100%" stop-color="#7dd3fc"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#bgGrad)" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.5"/>
+            <path d="M24 10.5L26.2 13.8L30.1 12.9L30.6 16.8L34.4 17.8L33 21.5L36 24L33 26.5L34.4 30.2L30.6 31.2L30.1 35.1L26.2 34.2L24 37.5L21.8 34.2L17.9 35.1L17.4 31.2L13.6 30.2L15 26.5L12 24L15 21.5L13.6 17.8L17.4 16.8L17.9 12.9L21.8 13.8L24 10.5Z" stroke="url(#ringGrad)" stroke-width="2" fill="rgba(11,17,27,0.35)"/>
+            <circle cx="24" cy="24" r="7.5" fill="#0b111b" stroke="#7dd3fc" stroke-width="1.5"/>
+            <path d="M21.8 20.4L28 24L21.8 27.6V20.4Z" fill="#38bdf8"/>
+          </svg>
+        </div>
         <div>
           <h1>Wallpaper Engine KDE Helper</h1>
           <p class="subtitle" data-i18n="subtitle">Instalador, otimizador e atualizador para KDE Plasma 6</p>
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="btn-lang" class="btn btn-ghost" type="button">EN</button>
+        <span id="lang-current" class="lang-current">🇧🇷 Português</span>
+        <button id="btn-lang" class="btn btn-lang" type="button" title="Alterar idioma / Switch language">
+          <span class="btn-lang-hint" data-i18n="lang_switch_label">Trocar</span>
+          <span id="btn-lang-target" class="btn-lang-target">🇺🇸 English</span>
+        </button>
         <button id="btn-check-updates" class="btn btn-secondary" type="button" data-i18n="check_updates">Verificar atualizações</button>
         <button id="btn-open-repo" class="btn btn-ghost" type="button">GitHub ↗</button>
       </div>
     </header>
 
+    <!-- Top Status Row: App Version, KDE Plugin, Local Repo -->
+    <section class="grid-versions">
+      <article class="card">
+        <div class="card-label" data-i18n="card_app">Versão do App</div>
+        <div id="val-app" class="card-value">v1.2.0</div>
+        <div id="sub-app" class="card-sub">Verificando...</div>
+      </article>
+
+      <article class="card">
+        <div class="card-label" data-i18n="card_plugin">Plugin KDE</div>
+        <div id="val-plugin" class="card-value">...</div>
+        <div id="sub-plugin" class="card-sub">CaptSilver/wallpaper-engine-kde-plugin</div>
+      </article>
+
+      <article class="card">
+        <div class="card-label" data-i18n="card_repo">Repositório Local</div>
+        <div id="val-repo" class="card-value">...</div>
+        <div id="sub-repo" class="card-sub">RixusDev/wallpaper-engine-kde-linux-guide</div>
+      </article>
+    </section>
+
+    <!-- Dedicated GPU / VRAM Telemetry Panel -->
+    <section class="panel vram-panel">
+      <div class="vram-header">
+        <div class="vram-title-group">
+          <span class="vram-dot" aria-hidden="true"></span>
+          <h2 data-i18n="card_vram_panel">Monitor de GPU / VRAM</h2>
+        </div>
+        <div class="vram-metrics">
+          <span id="val-vram" class="vram-main">...</span>
+          <span id="sub-vram" class="vram-sub">—</span>
+        </div>
+      </div>
+      <div class="vram-bar-track" aria-hidden="true">
+        <div id="vram-bar-fill" class="vram-bar-fill" style="width: 0%"></div>
+      </div>
+    </section>
+
     <!-- Dynamic Update Banners -->
     <section id="update-banners" class="banners" aria-live="polite">
+      <div id="banner-multi" class="banner banner-multi hidden">
+        <div class="banner-text">
+          <strong data-i18n="multi_update_title">Múltiplas atualizações disponíveis!</strong>
+          <span id="banner-multi-detail"></span>
+        </div>
+        <button id="btn-update-all-banner" class="btn btn-primary" type="button" data-i18n="btn_update_all">Atualizar Tudo (Ordem Segura)</button>
+      </div>
+
       <div id="banner-repo" class="banner banner-info hidden">
         <div class="banner-text">
           <strong data-i18n="repo_update_title">Atualização disponível no repositório Git!</strong>
@@ -43,41 +110,11 @@
       </div>
     </section>
 
-    <!-- Status Overview Cards -->
-    <section class="grid-status">
-      <article class="card">
-        <div class="card-label" data-i18n="card_plugin">Plugin KDE</div>
-        <div id="val-plugin" class="card-value">...</div>
-        <div id="sub-plugin" class="card-sub">CaptSilver/wallpaper-engine-kde-plugin</div>
-      </article>
-
-      <article class="card">
-        <div class="card-label" data-i18n="card_repo">Repositório Local</div>
-        <div id="val-repo" class="card-value">...</div>
-        <div id="sub-repo" class="card-sub">RixusDev/wallpaper-engine-kde-linux-guide</div>
-      </article>
-
-      <article class="card">
-        <div class="card-label" data-i18n="card_vram">GPU / VRAM</div>
-        <div id="val-vram" class="card-value">...</div>
-        <div id="sub-vram" class="card-sub">—</div>
-      </article>
-
-      <article class="card">
-        <div class="card-label" data-i18n="card_app">Versão do App</div>
-        <div id="val-app" class="card-value">v1.0.0</div>
-        <div id="sub-app" class="card-sub" data-i18n="checking">Verificando...</div>
-      </article>
-    </section>
-
-    <!-- Action Controls -->
+    <!-- SECTION 1: UPDATES -->
     <section class="panel">
       <div class="panel-header">
-        <h2 data-i18n="actions_title">Instalação, Correções e Manutenção</h2>
-        <div class="pill-row">
-          <span id="pill-lc" class="pill">LC_NUMERIC=C</span>
-          <span id="pill-gm" class="pill">Modo Jogo</span>
-        </div>
+        <h2 data-i18n="sec_updates">Atualizações</h2>
+        <button id="btn-update-all" class="btn btn-primary btn-sm hidden" type="button" data-i18n="btn_update_all">Atualizar Tudo (Ordem Segura)</button>
       </div>
 
       <div class="actions-grid">
@@ -88,17 +125,6 @@
           </div>
           <div class="btn-group">
             <button id="btn-sync-repo" class="btn btn-primary" type="button" data-i18n="btn_download_repo">Baixar Repositório</button>
-            <button id="btn-uninstall-repo" class="btn btn-danger-ghost hidden" type="button" data-i18n="btn_uninstall">Desinstalar</button>
-          </div>
-        </div>
-
-        <div class="action-item">
-          <div>
-            <h3 data-i18n="act_app_title">Atualização do Aplicativo</h3>
-            <p data-i18n="act_app_desc">Baixa a última versão compilada do GitHub Releases (ou recompila do repositório local).</p>
-          </div>
-          <div class="btn-group">
-            <button id="btn-sync-app" class="btn btn-secondary" type="button" data-i18n="btn_update_app">Atualizar Aplicativo</button>
           </div>
         </div>
 
@@ -109,39 +135,108 @@
           </div>
           <div class="btn-group">
             <button id="btn-install-plugin" class="btn btn-secondary" type="button" data-i18n="btn_install_plugin">Instalar Plugin</button>
-            <button id="btn-uninstall-plugin" class="btn btn-danger-ghost hidden" type="button" data-i18n="btn_uninstall">Desinstalar</button>
           </div>
         </div>
 
         <div class="action-item">
           <div>
-            <h3 data-i18n="act_lc_title">Fix LC_NUMERIC=C (Opcional)</h3>
-            <p data-i18n="act_lc_desc">Corrige efeitos acelerados em sistemas com vírgula decimal (pt_BR, etc.).</p>
+            <h3 data-i18n="act_app_title">Aplicativo (Wallpaper Engine KDE Helper)</h3>
+            <p data-i18n="act_app_desc">Baixa a última versão compilada do GitHub Releases com verificação SHA-256.</p>
+          </div>
+          <div class="btn-group">
+            <button id="btn-sync-app" class="btn btn-secondary" type="button" data-i18n="btn_update_app">Atualizar Aplicativo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: TOGGLES (ON / OFF SWITCHES) -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="sec_toggles">Controles (Ativar / Desativar)</h2>
+        <div class="pill-row">
+          <span id="pill-auto-gm" class="pill">Auto: OFF</span>
+          <span id="pill-gm" class="pill">Modo Jogo</span>
+          <span id="pill-gp" class="pill">Pausa Global</span>
+        </div>
+      </div>
+
+      <div class="actions-grid">
+        <div class="action-item toggle-row">
+          <div>
+            <h3 data-i18n="act_auto_gm_title">Modo Jogo Automático (Ao abrir jogos)</h3>
+            <p data-i18n="act_auto_gm_desc">Detecta jogos (Steam, Proton, Lutris, Heroic, Gamescope) em segundo plano e ativa/desativa o Modo Jogo sozinho. Bloqueia o controle manual enquanto ligado.</p>
+          </div>
+          <div class="switch-wrap">
+            <span id="lbl-switch-auto-gm" class="switch-state">OFF</span>
+            <button id="switch-auto-gm" class="toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Modo Jogo Automático">
+              <span class="toggle-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div id="row-gm-manual" class="action-item toggle-row">
+          <div>
+            <h3>
+              <span data-i18n="act_gm_toggle_title">Modo Jogo (Liberar VRAM Agora)</span>
+              <span id="gm-lock-badge" class="lock-badge hidden" data-i18n="gm_locked_badge">🔒 Controlado pelo Modo Automático</span>
+            </h3>
+            <p data-i18n="act_gm_toggle_desc">Alterna instantaneamente entre Wallpaper Engine e sua imagem estática sem reiniciar o Plasma.</p>
+          </div>
+          <div class="switch-wrap">
+            <span id="lbl-switch-gm" class="switch-state">OFF</span>
+            <button id="switch-gm" class="toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Modo Jogo">
+              <span class="toggle-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="action-item toggle-row">
+          <div>
+            <h3 data-i18n="act_gp_title">Pausa Global em Tela Cheia (Multi-monitor)</h3>
+            <p data-i18n="act_gp_desc">Quando ligado, qualquer janela maximizada ou em tela cheia pausa os wallpapers de todos os monitores (recarrega o Plasma ao alterar).</p>
+          </div>
+          <div class="switch-wrap">
+            <span id="lbl-switch-gp" class="switch-state">OFF</span>
+            <button id="switch-gp" class="toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Pausa Global em Tela Cheia">
+              <span class="toggle-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: OPTIONAL FEATURES & MAINTENANCE -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="sec_optional">Recursos Opcionais e Manutenção</h2>
+        <span id="pill-lc" class="pill">LC_NUMERIC=C</span>
+      </div>
+
+      <div class="actions-grid">
+        <div class="action-item">
+          <div>
+            <h3 data-i18n="act_lc_title">Fix LC_NUMERIC=C (Idiomas com vírgula decimal)</h3>
+            <p data-i18n="act_lc_desc">Corrige efeitos acelerados em sistemas em Português (pt_BR) e outros idiomas com vírgula decimal.</p>
           </div>
           <div class="btn-group">
             <button id="btn-lc-fix" class="btn btn-secondary" type="button" data-i18n="btn_apply_fix">Aplicar Fix</button>
-            <button id="btn-lc-remove" class="btn btn-danger-ghost hidden" type="button" data-i18n="btn_remove">Remover</button>
           </div>
         </div>
 
         <div class="action-item">
           <div>
-            <h3 data-i18n="act_gm_install_title">Modo Jogo — Atalho Ctrl+Shift+' (Opcional)</h3>
-            <p data-i18n="act_gm_install_desc">Instala o script de alternância via qdbus6 e registra o atalho global no KDE Plasma 6.</p>
+            <h3 data-i18n="act_gm_install_title">Atalho Global do Modo Jogo</h3>
+            <p data-i18n="act_gm_install_desc">Instala o script por monitor via qdbus6 e registra o atalho global no KDE Plasma 6.</p>
+            <div class="shortcut-row">
+              <span class="shortcut-label" data-i18n="shortcut_current_lbl">Atalho atual:</span>
+              <kbd id="gm-shortcut-kbd" class="shortcut-kbd">Ctrl+Shift+'</kbd>
+              <button id="btn-change-shortcut" class="btn btn-shortcut-primary" type="button" data-i18n="btn_change_shortcut">Alterar Atalho</button>
+              <button id="btn-reset-shortcut" class="btn btn-secondary btn-sm" type="button" data-i18n="btn_reset_shortcut">Padrão</button>
+            </div>
           </div>
           <div class="btn-group">
-            <button id="btn-install-gm" class="btn btn-secondary" type="button" data-i18n="btn_install_gm">Instalar Modo Jogo</button>
-            <button id="btn-uninstall-gm" class="btn btn-danger-ghost hidden" type="button" data-i18n="btn_uninstall">Desinstalar</button>
-          </div>
-        </div>
-
-        <div class="action-item">
-          <div>
-            <h3 data-i18n="act_gm_toggle_title">Alternar Modo Jogo Agora</h3>
-            <p data-i18n="act_gm_toggle_desc">Alterna instantaneamente entre Wallpaper Engine e imagem estática para liberar VRAM.</p>
-          </div>
-          <div class="btn-group">
-            <button id="btn-toggle-gm" class="btn btn-accent" type="button" data-i18n="btn_toggle_gm">Alternar Modo Jogo</button>
+            <button id="btn-install-gm" class="btn btn-secondary" type="button" data-i18n="btn_install_gm">Instalar Atalho</button>
           </div>
         </div>
 
@@ -154,15 +249,30 @@
             <button id="btn-clear-cache" class="btn btn-ghost" type="button" data-i18n="btn_clear_cache">Limpar e Reiniciar</button>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="action-item action-danger">
-          <div>
-            <h3 data-i18n="act_uninstall_all_title">Desinstalar Tudo (Seguro)</h3>
-            <p data-i18n="act_uninstall_all_desc">Remove este app, o atalho do menu, Modo Jogo, fix LC_NUMERIC=C e o repositório local. Não apaga wallpapers do Steam.</p>
-          </div>
-          <div class="btn-group">
-            <button id="btn-uninstall-all" class="btn btn-danger" type="button" data-i18n="btn_uninstall_all">Desinstalar Tudo</button>
-          </div>
+    <!-- SECTION 4: UNINSTALL (SEPARATE SAFE ZONE) -->
+    <section class="panel panel-danger">
+      <div class="panel-header">
+        <h2 data-i18n="sec_uninstall">Desinstalação</h2>
+        <span class="danger-hint" data-i18n="uninstall_safe_hint">Wallpapers do Steam nunca são apagados</span>
+      </div>
+
+      <div class="uninstall-chips">
+        <button id="btn-uninstall-repo" class="btn btn-danger-ghost" type="button" data-i18n="btn_un_repo">Remover Repositório Local</button>
+        <button id="btn-uninstall-plugin" class="btn btn-danger-ghost" type="button" data-i18n="btn_un_plugin">Desinstalar Plugin KDE</button>
+        <button id="btn-lc-remove" class="btn btn-danger-ghost" type="button" data-i18n="btn_un_lc">Remover Fix LC_NUMERIC=C</button>
+        <button id="btn-uninstall-gm" class="btn btn-danger-ghost" type="button" data-i18n="btn_un_gm">Remover Atalho Modo Jogo</button>
+      </div>
+
+      <div class="action-item action-danger" style="margin-top: 12px;">
+        <div>
+          <h3 data-i18n="act_uninstall_all_title">Desinstalar Tudo (Seguro)</h3>
+          <p data-i18n="act_uninstall_all_desc">Remove este app, ícone, atalho do menu, Modo Jogo, fix LC_NUMERIC=C, cache e o repositório local.</p>
+        </div>
+        <div class="btn-group">
+          <button id="btn-uninstall-all" class="btn btn-danger" type="button" data-i18n="btn_uninstall_all">Desinstalar Tudo</button>
         </div>
       </div>
     </section>
@@ -171,7 +281,10 @@
     <section class="panel log-panel">
       <div class="panel-header">
         <h2 data-i18n="log_title">Log de Execução</h2>
-        <button id="btn-clear-log" class="btn btn-ghost btn-sm" type="button" data-i18n="btn_clear_log">Limpar</button>
+        <div class="btn-group">
+          <button id="btn-copy-diag" class="btn btn-secondary btn-sm" type="button" data-i18n="btn_copy_diag">Copiar Diagnóstico</button>
+          <button id="btn-clear-log" class="btn btn-ghost btn-sm" type="button" data-i18n="btn_clear_log">Limpar</button>
+        </div>
       </div>
       <pre id="log-output" class="log-box">Pronto.</pre>
     </section>

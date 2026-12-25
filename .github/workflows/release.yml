@@ -14,6 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4.2.2
 
+      - name: Verify release tag matches Cargo.toml and tauri.conf.json
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          CARGO_VER=$(grep -m1 '^version' app/src-tauri/Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          TAURI_VER=$(grep -m1 '"version"' app/src-tauri/tauri.conf.json | sed -E 's/.*"version":[[:space:]]*"([^"]+)".*/\1/')
+          echo "Tag: ${TAG_VER} | Cargo.toml: ${CARGO_VER} | tauri.conf.json: ${TAURI_VER}"
+          test "$TAG_VER" = "$CARGO_VER"
+          test "$TAG_VER" = "$TAURI_VER"
+
       - name: Install Tauri & AppImage Linux dependencies
         run: |
           sudo apt-get update
@@ -25,15 +34,19 @@ jobs:
             libfuse2 \
             file
 
-      - name: Install pinned Rust toolchain
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: 1.100.1
+      - name: Configure pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
 
       - name: Setup Node.js
         uses: actions/setup-node@v4.3.0
         with:
           node-version: '22.14.0'
+
+      - name: Run unit tests before building release
+        working-directory: app/src-tauri
+        run: cargo test --locked
 
       - name: Build native binary and AppImage with pinned Tauri CLI
         env:
@@ -49,10 +62,29 @@ jobs:
           (cd release-assets && sha256sum we-kde-helper *.AppImage > SHA256SUMS.txt)
           cat release-assets/SHA256SUMS.txt
 
-      - name: Upload native binary, AppImage, and SHA256SUMS.txt to GitHub Release
+      - name: Create or update GitHub Release and upload assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          NOTES_FILE=$(mktemp)
+          awk -v tag="${GITHUB_REF_NAME#v}" '
+            $0 ~ "^## \\[" tag "\\]" { found=1; next }
+            /^## \[/ && found { exit }
+            found { print }
+          ' CHANGELOG.md > "$NOTES_FILE" || true
+
+          if ! gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            if [ -s "$NOTES_FILE" ]; then
+              gh release create "${GITHUB_REF_NAME}" \
+                --title "Wallpaper Engine KDE Helper ${GITHUB_REF_NAME}" \
+                --notes-file "$NOTES_FILE"
+            else
+              gh release create "${GITHUB_REF_NAME}" \
+                --title "Wallpaper Engine KDE Helper ${GITHUB_REF_NAME}" \
+                --generate-notes
+            fi
+          fi
+
           gh release upload "${GITHUB_REF_NAME}" \
             release-assets/we-kde-helper \
             release-assets/*.AppImage \

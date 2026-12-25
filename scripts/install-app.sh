@@ -19,28 +19,47 @@ if [ -n "$TAG" ] && [ "$TAG" != "$EFFECTIVE_URL" ]; then
 fi
 
 if [ -n "$DL_URL" ]; then
-    curl -fL -o "${BIN_DIR}/we-kde-helper.new" "$DL_URL"
-    SUMS_URL="https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases/download/${TAG}/SHA256SUMS.txt"
-    if command -v sha256sum >/dev/null 2>&1 && curl -fsSL -o /tmp/we-kde-helper-sums.txt "$SUMS_URL" 2>/dev/null; then
-        EXPECTED=$(grep -E '[[:space:]]we-kde-helper$' /tmp/we-kde-helper-sums.txt | awk '{print $1}' | head -n 1 || true)
-        ACTUAL=$(sha256sum "${BIN_DIR}/we-kde-helper.new" | awk '{print $1}')
-        rm -f /tmp/we-kde-helper-sums.txt
-        if [ -n "$EXPECTED" ] && [ "$EXPECTED" != "$ACTUAL" ]; then
-            rm -f "${BIN_DIR}/we-kde-helper.new"
-            echo "Erro: falha na verificação SHA-256 do binário (esperado ${EXPECTED}, obtido ${ACTUAL}). Instalação abortada."
-            exit 1
-        fi
-        echo "Checksum SHA-256 verificado com sucesso."
+    if ! command -v sha256sum >/dev/null 2>&1; then
+        echo "Erro: sha256sum não encontrado. Instalação abortada por segurança." >&2
+        exit 1
     fi
-    chmod +x "${BIN_DIR}/we-kde-helper.new"
-    mv "${BIN_DIR}/we-kde-helper.new" "${BIN_DIR}/we-kde-helper"
+
+    TMP_BIN="${BIN_DIR}/we-kde-helper.new"
+    TMP_SUMS=$(mktemp)
+    trap 'rm -f "$TMP_BIN" "$TMP_SUMS"' EXIT
+
+    curl -fL -o "$TMP_BIN" "$DL_URL"
+
+    SUMS_URL="https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases/download/${TAG}/SHA256SUMS.txt"
+    if ! curl -fsSL -o "$TMP_SUMS" "$SUMS_URL"; then
+        echo "Erro: não foi possível baixar SHA256SUMS.txt da release ${TAG}. Instalação abortada por segurança." >&2
+        exit 1
+    fi
+
+    EXPECTED=$(grep -E '[[:space:]]we-kde-helper$' "$TMP_SUMS" | awk '{print $1}' | head -n 1 || true)
+    if [ -z "$EXPECTED" ]; then
+        echo "Erro: checksum para 'we-kde-helper' não encontrado em SHA256SUMS.txt. Instalação abortada." >&2
+        exit 1
+    fi
+
+    ACTUAL=$(sha256sum "$TMP_BIN" | awk '{print $1}')
+    if [ "${EXPECTED,,}" != "${ACTUAL,,}" ]; then
+        echo "Erro: falha na verificação SHA-256 do binário (esperado ${EXPECTED}, obtido ${ACTUAL}). Instalação abortada." >&2
+        exit 1
+    fi
+    echo "Checksum SHA-256 verificado com sucesso (${ACTUAL:0:12}...)."
+
+    chmod +x "$TMP_BIN"
+    mv "$TMP_BIN" "${BIN_DIR}/we-kde-helper"
+    rm -f "$TMP_SUMS"
+    trap - EXIT
 elif [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "$(dirname "${BASH_SOURCE[0]}")/../app/src-tauri/Cargo.toml" ]; then
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     echo "Release pré-compilada não encontrada; compilando a partir do código-fonte com cargo..."
-    cargo build --release --manifest-path "${SCRIPT_DIR}/../app/src-tauri/Cargo.toml"
+    cargo build --release --locked --manifest-path "${SCRIPT_DIR}/../app/src-tauri/Cargo.toml"
     install -m 755 "${SCRIPT_DIR}/../app/src-tauri/target/release/we-kde-helper" "${BIN_DIR}/we-kde-helper"
 else
-    echo "Erro: não foi possível encontrar o binário na última Release do GitHub."
+    echo "Erro: não foi possível encontrar o binário na última Release do GitHub." >&2
     exit 1
 fi
 
@@ -62,7 +81,7 @@ Type=Application
 Name=Wallpaper Engine KDE Helper
 GenericName=Wallpaper Engine KDE Manager
 Comment=Install, optimize, and update Wallpaper Engine on KDE Plasma 6
-Exec=${BIN_DIR}/we-kde-helper
+Exec="${BIN_DIR}/we-kde-helper"
 Icon=${ICON_DIR}/we-kde-helper.png
 Terminal=false
 Categories=Utility;Settings;System;

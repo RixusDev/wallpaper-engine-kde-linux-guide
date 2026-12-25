@@ -22,26 +22,31 @@
 
 ## Desktop App (Recommended)
 
-This repository includes **Wallpaper Engine KDE Helper** (`app/`), a lightweight native Linux desktop app built with **Tauri v2 (Rust + HTML/CSS/JS)** to make installation and updates 1-click:
+This repository includes **Wallpaper Engine KDE Helper** (`app/`), a lightweight native Linux desktop app built with **Tauri v2 (Rust + HTML/CSS/JS)** to make installation, configuration, and updates 1-click:
 
-- Automatically checks for updates to both the **Git repository** and the **App itself**, showing dedicated **Update Repository** and **Update App** buttons whenever a new version is available.
-- Live status dashboard (KDE plugin version, local repo commit, `LC_NUMERIC=C`, Game Mode status, and live GPU/VRAM usage).
-- 1-click actions to install/update `CaptSilver/wallpaper-engine-kde-plugin`, apply `LC_NUMERIC=C`, install/toggle Game Mode, and clear the shader cache.
+- **Automatic updates & safe multi-update**: checks for updates to the **Git repository**, **KDE plugin**, and **App itself** on launch and every 15 minutes, with a 1-click **Update All (Safe Order)** button when multiple updates are pending.
+- **Live dashboard & GPU/VRAM monitor**: top status cards (App Version, KDE Plugin, Local Repo) and a dedicated live GPU/VRAM bar (AMD sysfs + NVIDIA `nvidia-smi` support).
+- **Controls (ON/OFF Switches)**:
+  - **Automatic Game Mode**: lightweight `systemd --user` background watcher (`we-kde-autogame.service`) that detects Steam/Proton (ignoring Wallpaper Engine `AppId=431960`), Gamescope, Wine/Lutris/Heroic, and Feral GameMode games to toggle Game Mode automatically (locking manual control while active).
+  - **Manual Game Mode**: instantly toggles wallpapers per monitor without restarting Plasma.
+  - **Global Fullscreen Pause (Multi-monitor)**: toggles `PauseFilterByScreen=false` (`PauseMode=2`) directly from the app.
+- **Custom Game Mode shortcut & diagnostics**: record any custom global shortcut directly inside the app, copy a sanitized Markdown diagnostics report for bug reports, and uninstall individually or safely remove everything.
+- **Automatic bilingual UI (EN / PT-BR)**: detects system language on first launch and remembers your choice. See [CHANGELOG.md](CHANGELOG.md) for full release history.
 
-#### Screenshots (sample data)
+#### Screenshots (sample data — v1.2.0)
 
-| Update notifications (Repository & App) | Everything installed & up to date |
-| :---: | :---: |
-| ![Update banners](docs/screenshots/app-en-updates.png) | ![All up to date](docs/screenshots/app-en-uptodate.png) |
+| Overview & Auto Game Mode (EN) | Multiple Updates Banner (EN) | Interface in Portuguese (PT-BR) |
+| :---: | :---: | :---: |
+| ![Overview EN](docs/screenshots/app-en-overview.webp) | ![Updates EN](docs/screenshots/app-en-updates.webp) | ![Interface PT-BR](docs/screenshots/app-pt-br.webp) |
 
 ### Quick install (1 command)
-Install the binary (verified against `SHA256SUMS.txt` when available), icon, and KDE menu shortcut in one step:
+Install the binary (with **mandatory fail-closed SHA-256 verification** against `SHA256SUMS.txt`), icon, and KDE menu shortcut in one step:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-guide/main/scripts/install-app.sh | bash
 ```
-Or download the **`.AppImage`** / native `we-kde-helper` binary directly from **[GitHub Releases](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)** (on first launch, the app automatically installs its icon and KDE menu shortcut).
+Or download the **`.AppImage`** / native `we-kde-helper` binary directly from **[GitHub Releases](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)** (on first launch, the app automatically installs its icon and KDE menu shortcut; AppImage self-update is supported).
 
-> **Platform note & safe uninstall:** Tested on **CachyOS / Arch Linux** (KDE Plasma 6 / Wayland). You can uninstall optional components individually or click **Uninstall Everything (Safe)** inside the app to cleanly remove the app, menu shortcut, icon, Game Mode, `LC_NUMERIC=C`, shader cache, and local repo clone — your Steam wallpapers are never touched.
+> **Platform note & safe uninstall:** Tested on **CachyOS / Arch Linux** (KDE Plasma 6 / Wayland). You can uninstall optional components individually or click **Uninstall Everything (Safe)** inside the app to cleanly remove the app, menu shortcut, icon, Auto Game Mode service, Game Mode, `LC_NUMERIC=C`, shader cache, and local repo clone — your Steam wallpapers are never touched.
 
 ---
 

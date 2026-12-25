@@ -1,0 +1,37 @@
+name: Bug Report
+description: Report a bug or compatibility issue on your Linux distro / KDE Plasma setup
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Click **Copy Diagnostics** in the app's Activity Log header and paste it below (no personal data is included).
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics Output
+      description: Paste the output from the "Copy Diagnostics" button in Wallpaper Engine KDE Helper.
+      placeholder: |
+        ### Wallpaper Engine KDE Helper — Diagnostics
+        - **App Version:** v1.2.0
+        - **Distro:** ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the issue and steps to reproduce it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: App Log Output (optional)
+      description: Paste any relevant lines from the Activity Log.
+    validations:
+      required: false
