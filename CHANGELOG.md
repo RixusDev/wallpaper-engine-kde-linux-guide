@@ -2,6 +2,20 @@
 
 All notable changes to **Wallpaper Engine KDE Helper** and the accompanying scripts are documented here.
 
+## [1.4.0] - 2026-12-25
+
+> Consolidates all post-`v1.3.1` improvements into a single release (no intermediate public releases between `v1.3.1` and `v1.4.0`).  
+> *Special thanks to a community tester on Arch/KDE for helping uncover and verify the empty Plasma activity edge case and the optional `libayatana-appindicator` runtime requirement.*
+
+### Added
+- **KDE-style FPS Slider (5–60 FPS) with magnetic snap**: smoothly adjust wallpaper FPS with light snapping on common presets (`10, 15, 24, 25, 30, 60`) and live readout alongside **MSAA Off**, synced reliably to KDE Wallpaper Settings via both `qdbus6` and `kwriteconfig6`.
+- **MB + GB VRAM Display**: keeps **MB** as the primary metric (for easy comparison with `nvtop` and other tools) while showing **GB** in parentheses across the live GPU monitor and the Visual VRAM Savings Benchmark (e.g. `457 MB freed (0.45 GB)`).
+- **Empty-activity regression test**: added unit test covering `parse_game_mode_probe` and the `desktopsForActivity` / `activities()` Plasma fallback.
+
+### Fixed
+- **Empty current Plasma activity fallback**: `wallpaper-game-mode.sh`, `status.rs`, and `actions.rs` now fall back to `desktopsForActivity('')` and `activities()` whenever `desktops()` returns empty, fixing false `plasmashell não respondeu via qdbus6` errors and stuck `Game Mode: ON` states.
+- **No more switch flicker on Plasma restarts**: `is_game_mode_active()` now returns an indeterminate state while `plasmashell` is restarting and background polling pauses during active actions, preventing manual Game Mode switches from briefly flashing ON when toggling Global Pause or applying FPS/MSAA.
+
 ## [1.3.1] - 2026-12-25
 
 ### Fixed

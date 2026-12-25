@@ -34,9 +34,26 @@ read_vram_mb() {
     return 1
 }
 
-# Lê os plugins atuais de cada desktop (id=plugin) e valida se o plasmashell respondeu
+# Lê os plugins atuais de cada desktop (id=plugin) com fallback para todas as atividades do Plasma
 DESKTOP_PLUGINS=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
-var list = desktops();
+function getAllDesktops() {
+    var l = desktops();
+    if (l && l.length > 0) return l;
+    var out = [];
+    if (typeof desktopsForActivity === 'function') {
+        var d0 = desktopsForActivity('');
+        if (d0 && d0.length > 0) return d0;
+        if (typeof activities === 'function') {
+            var acts = activities();
+            for (var a = 0; a < acts.length; a++) {
+                var dl = desktopsForActivity(acts[a]);
+                if (dl) { for (var j = 0; j < dl.length; j++) out.push(dl[j]); }
+            }
+        }
+    }
+    return out;
+}
+var list = getAllDesktops();
 if (!list || list.length === 0) {
     print('EMPTY');
 } else {
@@ -91,7 +108,24 @@ if [ "$ACTION" = "enable" ]; then
     printf '%s\n' "$DESKTOP_PLUGINS" > "$STATE_FILE"
 
     if ! qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
-var list = desktops();
+function getAllDesktops() {
+    var l = desktops();
+    if (l && l.length > 0) return l;
+    var out = [];
+    if (typeof desktopsForActivity === 'function') {
+        var d0 = desktopsForActivity('');
+        if (d0 && d0.length > 0) return d0;
+        if (typeof activities === 'function') {
+            var acts = activities();
+            for (var a = 0; a < acts.length; a++) {
+                var dl = desktopsForActivity(acts[a]);
+                if (dl) { for (var j = 0; j < dl.length; j++) out.push(dl[j]); }
+            }
+        }
+    }
+    return out;
+}
+var list = getAllDesktops();
 for (var i = 0; i < list.length; i++) {
     if (list[i].wallpaperPlugin === '${WE_PLUGIN}') {
         list[i].wallpaperPlugin = '${IMG_PLUGIN}';
@@ -133,10 +167,27 @@ else
     fi
 
     if ! qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+function getAllDesktops() {
+    var l = desktops();
+    if (l && l.length > 0) return l;
+    var out = [];
+    if (typeof desktopsForActivity === 'function') {
+        var d0 = desktopsForActivity('');
+        if (d0 && d0.length > 0) return d0;
+        if (typeof activities === 'function') {
+            var acts = activities();
+            for (var a = 0; a < acts.length; a++) {
+                var dl = desktopsForActivity(acts[a]);
+                if (dl) { for (var j = 0; j < dl.length; j++) out.push(dl[j]); }
+            }
+        }
+    }
+    return out;
+}
 var saved = {};
 ${RESTORE_MAP}
 var hasSaved = Object.keys(saved).length > 0;
-var list = desktops();
+var list = getAllDesktops();
 for (var i = 0; i < list.length; i++) {
     var target = hasSaved ? saved[list[i].id] : '${WE_PLUGIN}';
     if (target) {

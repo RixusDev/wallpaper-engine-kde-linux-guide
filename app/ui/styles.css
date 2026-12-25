@@ -723,36 +723,58 @@ body {
   flex: 1;
 }
 
-/* Preset FPS / MSAA */
+/* Preset FPS Slider & MSAA */
+.preset-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.fps-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  max-width: 360px;
+}
+
+.fps-slider-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.fps-slider {
+  flex: 1;
+  accent-color: var(--primary);
+  cursor: pointer;
+  height: 6px;
+}
+
+.fps-slider-val {
+  min-width: 54px;
+  text-align: center;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.fps-scale-hint {
+  margin: 4px 0 0 !important;
+  font-size: 11px !important;
+  color: var(--text-muted) !important;
+  opacity: 0.85;
+}
+
 .preset-controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 9px;
-}
-
-.fps-group {
-  display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--bg);
-}
-
-.btn-fps {
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  padding: 5px 11px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-fps.active {
-  background: var(--primary);
-  color: #0b111b;
+  margin-top: 8px;
 }
 
 .msaa-check {

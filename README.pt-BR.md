@@ -27,12 +27,12 @@ Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicati
 - **Aba Início:** resumo em 1 frase (*"Tudo certo"*), **Monitor de GPU / VRAM** ao vivo (AMD sysfs + fallback NVIDIA `nvidia-smi`), botão grande do **Modo Jogo**, última economia medida e primeiros passos guiados se faltar algo.
 - **Aba Gamer:**
   - **Modo Jogo Automático** (`we-kde-autogame.service`, `systemd --user`) com **Avançado recolhido** (atraso configurável `0s`–`30s` e lista de exceções por AppId/processo).
-  - **Modo Jogo Manual** (preserva cada monitor; travado enquanto o Automático estiver ligado), **Modo Bateria (Notebooks)**, **Pausa Global em Tela Cheia** e **Perfil FPS/MSAA** (`15 / 30 / 60 FPS` + `MSAA Desligado`).
+  - **Modo Jogo Manual** (preserva cada monitor; travado enquanto o Automático estiver ligado), **Modo Bateria (Notebooks)**, **Pausa Global em Tela Cheia** e **Slider de FPS (`5–60 FPS` com encaixe magnético) + `MSAA Desligado`**.
   - **Teste visual de Economia de VRAM (~3s):** usa a mediana de 3 leituras antes e depois do Modo Jogo, restaura os wallpapers mesmo em erro, mostra barras proporcionais antes/depois + número-herói (`%` da GPU total) e botão **Copiar resultado**.
 - **Aba Atualizações:** badge numérico quando houver novidade, aviso de compatibilidade do `kconfig`/KDE Frameworks antes de atualizar o plugin e botão **Atualizar Tudo (Ordem Segura)**.
 - **Aba Manutenção:** Fix `LC_NUMERIC=C`, gravador de atalho global, **Manter na Bandeja ao Fechar** (opcional, desligado por padrão = 0 MB RAM ao fechar), limpeza de cache, dicas rápidas, Log recolhido + **Log do Automático** + **Copiar Diagnóstico** e **Desinstalação segura** em 3 grupos (seus wallpapers do Steam nunca são apagados). Veja o [CHANGELOG.md](CHANGELOG.md).
 
-#### Capturas de tela (dados de exemplo — v1.3.0)
+#### Capturas de tela (dados de exemplo — v1.4.0)
 
 | Aba Gamer & Teste de VRAM (PT-BR) | Aba Início (EN) | Interface em Espanhol (ES) |
 | :---: | :---: | :---: |

@@ -52,6 +52,7 @@ const I18N = {
     tag_reloads_plasma: "Recarrega Plasma",
     act_preset_title: "Perfil de Otimização (FPS & MSAA)",
     act_preset_desc: "Em GPUs de 8 GB, 30 FPS + MSAA desligado reduz carga sem perder fluidez.",
+    fps_scale_hint: "Baixo: 10 • Médio: 15 • Alto: 25 • Ultra: 30",
     lbl_msaa_off: "MSAA Desligado",
     btn_apply_preset: "Aplicar",
     act_bench_title: "Teste de Economia de VRAM",
@@ -194,6 +195,7 @@ const I18N = {
     tag_reloads_plasma: "Reloads Plasma",
     act_preset_title: "Optimization Preset (FPS & MSAA)",
     act_preset_desc: "On 8 GB GPUs, 30 FPS + MSAA Off lowers GPU load while staying smooth.",
+    fps_scale_hint: "Low: 10 • Medium: 15 • High: 25 • Ultra High: 30",
     lbl_msaa_off: "MSAA Off",
     btn_apply_preset: "Apply",
     act_bench_title: "VRAM Savings Benchmark",
@@ -336,6 +338,7 @@ const I18N = {
     tag_reloads_plasma: "Recarga Plasma",
     act_preset_title: "Perfil de Optimización (FPS y MSAA)",
     act_preset_desc: "En GPUs de 8 GB, 30 FPS + MSAA desactivado reduce carga manteniendo fluidez.",
+    fps_scale_hint: "Bajo: 10 • Medio: 15 • Alto: 25 • Ultra: 30",
     lbl_msaa_off: "MSAA Desactivado",
     btn_apply_preset: "Aplicar",
     act_bench_title: "Prueba de Ahorro de VRAM",
@@ -448,6 +451,7 @@ let lastStatus = null;
 let lastUpdates = null;
 let lastCheckTime = null;
 let lastBench = null;
+let lastKnownGmActive = false;
 let isBusy = false;
 let isRecordingShortcut = false;
 let selectedFps = 30;
@@ -499,6 +503,22 @@ function saveBenchHistory(entry) {
   } catch (_) {}
 }
 
+function fmtGb(mb, decimals = 2) {
+  return `${(mb / 1024).toFixed(decimals)} GB`;
+}
+
+function fmtMbWithGb(mb) {
+  return `${mb} MB (${fmtGb(mb, 2)})`;
+}
+
+function snapFpsValue(raw) {
+  const snaps = [10, 15, 24, 25, 30, 60];
+  for (const s of snaps) {
+    if (Math.abs(raw - s) <= 1) return s;
+  }
+  return raw;
+}
+
 function renderBenchVisual(res) {
   if (!res || !res.ok) return;
   lastBench = res;
@@ -507,7 +527,7 @@ function renderBenchVisual(res) {
   document.getElementById("btn-copy-bench").classList.remove("hidden");
 
   const unitWord = lang === "pt" ? "liberados" : lang === "es" ? "liberados" : "freed";
-  document.getElementById("bench-hero-value").textContent = `${res.saved_mb} MB ${unitWord}`;
+  document.getElementById("bench-hero-value").textContent = `${res.saved_mb} MB ${unitWord} (${fmtGb(res.saved_mb, 2)})`;
 
   const subEl = document.getElementById("bench-hero-sub");
   if (res.pct_of_total_gpu !== null && res.pct_of_total_gpu !== undefined && res.total_mb) {
@@ -522,8 +542,8 @@ function renderBenchVisual(res) {
     subEl.textContent = "";
   }
 
-  document.getElementById("bench-val-before").textContent = `${res.before_mb} MB`;
-  document.getElementById("bench-val-after").textContent = `${res.after_mb} MB`;
+  document.getElementById("bench-val-before").textContent = fmtMbWithGb(res.before_mb);
+  document.getElementById("bench-val-after").textContent = fmtMbWithGb(res.after_mb);
 
   const maxVal = Math.max(res.before_mb, res.after_mb, 1);
   const afterPct = Math.round((res.after_mb / maxVal) * 100);
@@ -573,7 +593,10 @@ function applySmartUI() {
   const pluginNeedsUpdate = lastUpdates ? lastUpdates.plugin_update_available : false;
   const appNeedsUpdate = lastUpdates ? lastUpdates.app_update_available : false;
   const gmInstalled = lastStatus ? lastStatus.game_mode_installed : false;
-  const gmActive = lastStatus ? lastStatus.game_mode_active : false;
+  const gmActive =
+    lastStatus && lastStatus.game_mode_active !== null && lastStatus.game_mode_active !== undefined
+      ? Boolean(lastStatus.game_mode_active)
+      : lastKnownGmActive;
   const autoGmActive = lastStatus ? Boolean(lastStatus.auto_game_mode_active) : false;
   const gpActive = lastStatus ? lastStatus.global_pause_active : false;
   const batActive = lastStatus ? Boolean(lastStatus.battery_mode_active) : false;
@@ -800,9 +823,10 @@ async function refreshStatus() {
     document.getElementById("val-plugin").textContent = st.plugin_version ? `v${st.plugin_version}` : t("not_installed");
     document.getElementById("val-repo").textContent = st.repo_cloned ? t("up_to_date") : t("not_cloned");
 
-    // VRAM Monitor
+    // VRAM Monitor (MB primary + GB in parentheses for easy reading & comparison)
     if (st.vram_used_mb !== null && st.vram_total_mb !== null && st.vram_total_mb > 0) {
-      document.getElementById("val-vram").textContent = `${st.vram_used_mb} MB / ${st.vram_total_mb} MB`;
+      document.getElementById("val-vram").textContent =
+        `${st.vram_used_mb} MB / ${st.vram_total_mb} MB (${fmtGb(st.vram_used_mb, 2)} / ${fmtGb(st.vram_total_mb, 1)})`;
       const pctVram = Math.min(100, Math.round((st.vram_used_mb / st.vram_total_mb) * 100));
       const vendor = st.gpu_vendor ? `${st.gpu_vendor} • ` : "";
       const pctGpu = st.gpu_busy_percent !== null ? ` • GPU ${st.gpu_busy_percent}%` : "";
@@ -822,7 +846,10 @@ async function refreshStatus() {
       el.textContent = text;
     };
 
-    const gmOn = st.game_mode_installed && st.game_mode_active;
+    if (st.game_mode_active !== null && st.game_mode_active !== undefined) {
+      lastKnownGmActive = Boolean(st.game_mode_active);
+    }
+    const gmOn = st.game_mode_installed && lastKnownGmActive;
     const gmText = gmOn
       ? (lang === "en" ? "Game Mode: ON" : "Modo Jogo: ON")
       : (lang === "en" ? "Game Mode: OFF" : "Modo Jogo: OFF");
@@ -863,11 +890,10 @@ async function refreshStatus() {
       const delayVal = String(st.autogame_restore_delay_sec ?? 5);
       if ([...selDelay.options].some((o) => o.value === delayVal)) selDelay.value = delayVal;
       document.getElementById("inp-exceptions").value = (st.autogame_exceptions || []).join(", ");
-      if (st.wallpaper_fps && [15, 30, 60].includes(st.wallpaper_fps)) {
+      if (st.wallpaper_fps && st.wallpaper_fps >= 5 && st.wallpaper_fps <= 60) {
         selectedFps = st.wallpaper_fps;
-        document.querySelectorAll(".btn-fps").forEach((b) => {
-          b.classList.toggle("active", Number(b.dataset.fps) === selectedFps);
-        });
+        document.getElementById("slider-fps").value = String(selectedFps);
+        document.getElementById("val-fps-slider").textContent = `${selectedFps} FPS`;
       }
       if (st.wallpaper_msaa_off !== null && st.wallpaper_msaa_off !== undefined) {
         document.getElementById("chk-msaa-off").checked = Boolean(st.wallpaper_msaa_off);
@@ -1014,11 +1040,11 @@ document.getElementById("btn-save-autogame").addEventListener("click", () => {
   runAction("save_autogame_settings", t("btn_save_autogame"), { exceptions, restoreDelaySec: delay });
 });
 
-document.querySelectorAll(".btn-fps").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    selectedFps = Number(btn.dataset.fps) || 30;
-    document.querySelectorAll(".btn-fps").forEach((b) => b.classList.toggle("active", b === btn));
-  });
+document.getElementById("slider-fps").addEventListener("input", (e) => {
+  const snapped = snapFpsValue(Number(e.target.value) || 30);
+  e.target.value = String(snapped);
+  selectedFps = snapped;
+  document.getElementById("val-fps-slider").textContent = `${selectedFps} FPS`;
 });
 
 document.getElementById("btn-apply-preset").addEventListener("click", () => {
@@ -1187,5 +1213,7 @@ document.getElementById("btn-modal-confirm").addEventListener("click", () => {
 /* Init */
 applyLang();
 refreshStatus().then(() => refreshUpdates(false));
-setInterval(refreshStatus, 4000);
+setInterval(() => {
+  if (!isBusy) refreshStatus();
+}, 4000);
 setInterval(() => refreshUpdates(true), AUTO_CHECK_MS);

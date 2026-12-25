@@ -1,6 +1,6 @@
 use crate::common::{
     clamp_restore_delay, home_dir, median_u64, repo_dir, restart_plasmashell, run_cmd,
-    shortcut_to_qt_keycodes, ActionResult, WE_PLUGIN_ID,
+    shortcut_to_qt_keycodes, ActionResult, PLASMA_GET_DESKTOPS_JS, WE_PLUGIN_ID,
 };
 use crate::status::{is_game_mode_active, read_gpu_metrics};
 use crate::update::update_repository_sync;
@@ -22,7 +22,7 @@ pub fn set_global_pause_sync(enable: bool) -> ActionResult {
         ""
     };
     let script = format!(
-        "var l=desktops();\
+        "{}var l=getAllDesktops();\
          for(var i=0;i<l.length;i++){{\
            l[i].currentConfigGroup=['Wallpaper','{}','General'];\
            l[i].writeConfig('PauseFilterByScreen', {});\
@@ -30,7 +30,7 @@ pub fn set_global_pause_sync(enable: bool) -> ActionResult {
            l[i].reloadConfig();\
          }}\
          print('ok');",
-        WE_PLUGIN_ID, filter_bool, pause_mode_line
+        PLASMA_GET_DESKTOPS_JS, WE_PLUGIN_ID, filter_bool, pause_mode_line
     );
 
     match run_cmd(
@@ -43,7 +43,9 @@ pub fn set_global_pause_sync(enable: bool) -> ActionResult {
         ],
     ) {
         Ok(_) => {
+            thread::sleep(Duration::from_millis(500));
             let _ = restart_plasmashell();
+            thread::sleep(Duration::from_millis(1200));
             if enable {
                 ActionResult::ok(
                     "Pausa global ativada e Plasma recarregado! Qualquer janela maximizada/tela cheia agora pausa todos os monitores.",
@@ -305,27 +307,28 @@ pub fn set_auto_game_mode_sync(enable: bool) -> ActionResult {
 }
 
 pub fn apply_gamer_preset_sync(fps: u32, msaa_off: bool) -> ActionResult {
-    let valid_fps = match fps {
-        15 | 30 | 60 => fps,
-        _ => {
-            return ActionResult::err(
-                "Valor de FPS inválido (use 15, 30 ou 60).",
-                "Invalid FPS value (use 15, 30, or 60).",
-                fps.to_string(),
-            );
-        }
-    };
+    if !(5..=60).contains(&fps) {
+        return ActionResult::err(
+            "Valor de FPS inválido (use entre 5 e 60).",
+            "Invalid FPS value (use between 5 and 60).",
+            fps.to_string(),
+        );
+    }
     let msaa_mode = if msaa_off { 1 } else { 2 };
+
+    // 1. Apply live via qdbus6 AND collect desktop containment IDs
     let script = format!(
-        "var l=desktops();\
+        "{}var l=getAllDesktops();\
+         var ids=[];\
          for(var i=0;i<l.length;i++){{\
+           ids.push(l[i].id);\
            l[i].currentConfigGroup=['Wallpaper','{}','General'];\
            l[i].writeConfig('Fps', {});\
            l[i].writeConfig('MsaaMode', {});\
            l[i].reloadConfig();\
          }}\
-         print('ok');",
-        WE_PLUGIN_ID, valid_fps, msaa_mode
+         print(ids.join(','));",
+        PLASMA_GET_DESKTOPS_JS, WE_PLUGIN_ID, fps, msaa_mode
     );
 
     match run_cmd(
@@ -337,20 +340,73 @@ pub fn apply_gamer_preset_sync(fps: u32, msaa_off: bool) -> ActionResult {
             &script,
         ],
     ) {
-        Ok(_) => {
+        Ok(ids_out) => {
+            // 2. Also persist explicitly via kwriteconfig6 so KDE Wallpaper Settings always reflects it
+            let fps_str = fps.to_string();
+            let msaa_str = msaa_mode.to_string();
+            for id in ids_out
+                .trim()
+                .split(',')
+                .map(|s| s.trim())
+                .filter(|s| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit()))
+            {
+                let _ = run_cmd(
+                    "kwriteconfig6",
+                    &[
+                        "--file",
+                        "plasma-org.kde.plasma.desktop-appletsrc",
+                        "--group",
+                        "Containments",
+                        "--group",
+                        id,
+                        "--group",
+                        "Wallpaper",
+                        "--group",
+                        WE_PLUGIN_ID,
+                        "--group",
+                        "General",
+                        "--key",
+                        "Fps",
+                        &fps_str,
+                    ],
+                );
+                let _ = run_cmd(
+                    "kwriteconfig6",
+                    &[
+                        "--file",
+                        "plasma-org.kde.plasma.desktop-appletsrc",
+                        "--group",
+                        "Containments",
+                        "--group",
+                        id,
+                        "--group",
+                        "Wallpaper",
+                        "--group",
+                        WE_PLUGIN_ID,
+                        "--group",
+                        "General",
+                        "--key",
+                        "MsaaMode",
+                        &msaa_str,
+                    ],
+                );
+            }
+
+            thread::sleep(Duration::from_millis(400));
             let _ = restart_plasmashell();
+            thread::sleep(Duration::from_millis(1200));
             ActionResult::ok(
                 format!(
-                    "Otimização Gamer aplicada (FPS={}, MSAA={}) e Plasma recarregado!",
-                    valid_fps,
+                    "Otimização Gamer aplicada (FPS={}, MSAA={}) e sincronizada nas configurações do KDE!",
+                    fps,
                     if msaa_off { "Desligado" } else { "Ligado" }
                 ),
                 format!(
-                    "Gamer optimization applied (FPS={}, MSAA={}) and Plasma reloaded!",
-                    valid_fps,
+                    "Gamer optimization applied (FPS={}, MSAA={}) and synced to KDE Wallpaper Settings!",
+                    fps,
                     if msaa_off { "Off" } else { "On" }
                 ),
-                format!("Fps={}, MsaaMode={}", valid_fps, msaa_mode),
+                format!("Fps={}, MsaaMode={} (containments: {})", fps, msaa_mode, ids_out.trim()),
             )
         }
         Err(e) => ActionResult::err(
@@ -579,7 +635,7 @@ pub fn run_vram_benchmark_sync() -> VramBenchmarkResult {
             "Install Game Mode before running the VRAM benchmark.",
         );
     }
-    if is_game_mode_active() {
+    if is_game_mode_active() == Some(true) {
         return err(
             "Desative o Modo Jogo antes de rodar o teste para medir com o Wallpaper Engine ativo.",
             "Disable Game Mode first so the test can measure with Wallpaper Engine active.",

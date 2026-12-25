@@ -11,6 +11,10 @@ pub const PLUGIN_REPO: &str = "CaptSilver/wallpaper-engine-kde-plugin";
 pub const WE_PLUGIN_ID: &str = "com.github.captsilver.wallpaperEngineKde";
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// Universal Plasma 6 JS helper that falls back to desktopsForActivity('') and activities()
+/// when desktops() returns empty (e.g. systems with an empty current Plasma activity).
+pub const PLASMA_GET_DESKTOPS_JS: &str = "function getAllDesktops(){var l=desktops();if(l&&l.length>0)return l;var out=[];if(typeof desktopsForActivity==='function'){var d0=desktopsForActivity('');if(d0&&d0.length>0)return d0;if(typeof activities==='function'){var acts=activities();for(var a=0;a<acts.length;a++){var dl=desktopsForActivity(acts[a]);if(dl){for(var j=0;j<dl.length;j++)out.push(dl[j]);}}}}return out;}";
+
 pub const QT_SHIFT: i32 = 0x0200_0000;
 pub const QT_CTRL: i32 = 0x0400_0000;
 pub const QT_ALT: i32 = 0x0800_0000;
@@ -322,6 +326,14 @@ pub fn parse_vram_saved_record(raw: &str) -> (Option<u64>, Option<String>) {
     (mb, ts)
 }
 
+pub fn parse_game_mode_probe(output: &str) -> Option<bool> {
+    match output.trim() {
+        "img" => Some(true),
+        "we" => Some(false),
+        _ => None,
+    }
+}
+
 pub fn median_u64(values: &[u64]) -> Option<u64> {
     if values.is_empty() {
         return None;
@@ -410,5 +422,18 @@ mod tests {
         assert_eq!(median_u64(&[1600, 1520, 1540]), Some(1540));
         assert_eq!(median_u64(&[1000, 1100, 1200, 1300]), Some(1150));
         assert_eq!(median_u64(&[]), None);
+    }
+
+    #[test]
+    fn test_empty_plasma_activity_regression() {
+        // Ensure universal desktop resolver includes empty-activity fallback
+        assert!(PLASMA_GET_DESKTOPS_JS.contains("desktopsForActivity"));
+        assert!(PLASMA_GET_DESKTOPS_JS.contains("activities()"));
+
+        // Ensure probe parser treats empty/unknown output as indeterminate (None), never false ON
+        assert_eq!(parse_game_mode_probe("img"), Some(true));
+        assert_eq!(parse_game_mode_probe("we\n"), Some(false));
+        assert_eq!(parse_game_mode_probe("unknown"), None);
+        assert_eq!(parse_game_mode_probe(""), None);
     }
 }

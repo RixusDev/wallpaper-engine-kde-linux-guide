@@ -153,7 +153,7 @@
       <section class="grid-summary">
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_app">Aplicativo</span>
-          <strong id="val-app">v1.3.1</strong>
+          <strong id="val-app">v1.4.0</strong>
         </div>
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_plugin">Plugin KDE</span>
@@ -268,18 +268,27 @@
 
           <!-- Gamer Optimization Preset -->
           <div class="action-item preset-row">
-            <div>
+            <div class="preset-main">
               <h3>
                 <span data-i18n="act_preset_title">Perfil de Otimização (FPS &amp; MSAA)</span>
                 <span class="tag-note" data-i18n="tag_reloads_plasma">Recarrega Plasma</span>
               </h3>
               <p data-i18n="act_preset_desc">Em GPUs de 8 GB, 30 FPS + MSAA desligado reduz carga sem perder fluidez.</p>
+              <div class="fps-slider-wrap">
+                <span class="fps-slider-lbl">FPS</span>
+                <input id="slider-fps" class="fps-slider" type="range" min="5" max="60" step="1" value="30" list="fps-ticks" />
+                <datalist id="fps-ticks">
+                  <option value="10"></option>
+                  <option value="15"></option>
+                  <option value="25"></option>
+                  <option value="30"></option>
+                  <option value="45"></option>
+                  <option value="60"></option>
+                </datalist>
+                <span id="val-fps-slider" class="fps-slider-val">30 FPS</span>
+              </div>
+              <p class="fps-scale-hint" data-i18n="fps_scale_hint">Baixo: 10 • Médio: 15 • Alto: 25 • Ultra: 30</p>
               <div class="preset-controls">
-                <div class="fps-group" role="group" aria-label="FPS">
-                  <button type="button" class="btn-fps" data-fps="15">15 FPS</button>
-                  <button type="button" class="btn-fps active" data-fps="30">30 FPS</button>
-                  <button type="button" class="btn-fps" data-fps="60">60 FPS</button>
-                </div>
                 <label class="msaa-check">
                   <input id="chk-msaa-off" type="checkbox" checked />
                   <span data-i18n="lbl_msaa_off">MSAA Desligado</span>

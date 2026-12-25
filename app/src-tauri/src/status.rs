@@ -1,6 +1,7 @@
 use crate::common::{
-    clamp_restore_delay, home_dir, parse_ignore_list, parse_vram_saved_record, qt_keycode_to_label,
-    repo_dir, run_cmd, APP_VERSION, WE_PLUGIN_ID,
+    clamp_restore_delay, home_dir, parse_game_mode_probe, parse_ignore_list,
+    parse_vram_saved_record, qt_keycode_to_label, repo_dir, run_cmd, APP_VERSION,
+    PLASMA_GET_DESKTOPS_JS, WE_PLUGIN_ID,
 };
 use serde::Serialize;
 use std::fs;
@@ -16,7 +17,7 @@ pub struct SystemStatus {
     pub plugin_source: Option<String>,
     pub lc_numeric_active: bool,
     pub game_mode_installed: bool,
-    pub game_mode_active: bool,
+    pub game_mode_active: Option<bool>,
     pub game_mode_shortcut: Option<String>,
     pub auto_game_mode_active: bool,
     pub battery_mode_active: bool,
@@ -155,10 +156,10 @@ pub fn read_gpu_metrics() -> GpuMetrics {
     }
 }
 
-pub fn is_game_mode_active() -> bool {
+pub fn is_game_mode_active() -> Option<bool> {
     let script = format!(
-        "var l=desktops();var we=false;for(var i=0;i<l.length;i++){{if(l[i].wallpaperPlugin==='{}'){{we=true;break;}}}}print(we?'we':'img');",
-        WE_PLUGIN_ID
+        "{}var l=getAllDesktops();if(!l||l.length===0){{print('unknown');}}else{{var we=false;for(var i=0;i<l.length;i++){{if(l[i].wallpaperPlugin==='{}'){{we=true;break;}}}}print(we?'we':'img');}}",
+        PLASMA_GET_DESKTOPS_JS, WE_PLUGIN_ID
     );
     match run_cmd(
         "qdbus6",
@@ -169,14 +170,14 @@ pub fn is_game_mode_active() -> bool {
             &script,
         ],
     ) {
-        Ok(s) => s.trim() == "img",
-        Err(_) => false,
+        Ok(s) => parse_game_mode_probe(&s),
+        Err(_) => None,
     }
 }
 
 pub fn is_global_pause_active() -> bool {
     let script = format!(
-        "var l=desktops();var found=false;var allGlobal=true;\
+        "{}var l=getAllDesktops();var found=false;var allGlobal=true;\
          for(var i=0;i<l.length;i++){{\
            l[i].currentConfigGroup=['Wallpaper','{}','General'];\
            var v=l[i].readConfig('PauseFilterByScreen','true');\
@@ -184,7 +185,7 @@ pub fn is_global_pause_active() -> bool {
            if(String(v).toLowerCase()!=='false'){{allGlobal=false;}}\
          }}\
          print(found&&allGlobal?'true':'false');",
-        WE_PLUGIN_ID
+        PLASMA_GET_DESKTOPS_JS, WE_PLUGIN_ID
     );
     if let Ok(out) = run_cmd(
         "qdbus6",
@@ -245,14 +246,14 @@ pub fn is_auto_game_mode_active() -> bool {
 
 fn read_wallpaper_fps_msaa() -> (Option<u32>, Option<bool>) {
     let script = format!(
-        "var l=desktops();\
+        "{}var l=getAllDesktops();\
          if(l.length>0){{\
            l[0].currentConfigGroup=['Wallpaper','{}','General'];\
            var fps=l[0].readConfig('Fps','');\
            var msaa=l[0].readConfig('MsaaMode','');\
            print(fps+'|'+msaa);\
          }}",
-        WE_PLUGIN_ID
+        PLASMA_GET_DESKTOPS_JS, WE_PLUGIN_ID
     );
     if let Ok(out) = run_cmd(
         "qdbus6",
@@ -374,7 +375,7 @@ pub fn get_system_status_sync() -> SystemStatus {
     let minimize_to_tray = is_minimize_to_tray_enabled();
     let kconfig_update_warning = check_kconfig_update_warning();
     let stale_game_mode_recovery =
-        state_file_exists && game_mode_active && !is_any_game_running_now();
+        state_file_exists && game_mode_active == Some(true) && !is_any_game_running_now();
 
     SystemStatus {
         app_version: APP_VERSION.to_string(),
@@ -486,7 +487,11 @@ pub fn generate_diagnostics_sync() -> String {
         },
         status.last_vram_saved_mb.map(|m| format!("{} MB", m)).unwrap_or_else(|| "N/A".to_string()),
         if status.game_mode_installed { "Installed" } else { "Not installed" },
-        if status.game_mode_active { "Yes" } else { "No" },
+        match status.game_mode_active {
+            Some(true) => "Yes",
+            Some(false) => "No",
+            None => "Unknown (Plasma restarting)",
+        },
         status.game_mode_shortcut.as_deref().unwrap_or("None"),
     )
 }

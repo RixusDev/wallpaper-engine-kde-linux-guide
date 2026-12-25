@@ -27,7 +27,7 @@
 - **Actualizaciones**: badge con número de actualizaciones pendientes, aviso de compatibilidad de `kconfig`/KDE Frameworks antes de actualizar el plugin, y botón **Actualizar Todo (Orden Seguro)**.
 - **Mantenimiento**: Fix `LC_NUMERIC=C`, grabador de atajo global, **Minimizar a la bandeja al cerrar** (opcional, desactivado por defecto = 0 MB RAM al cerrar), limpieza de caché, registro del servicio automático, botón **Copiar Diagnóstico** y **Desinstalación segura** organizada (tus fondos de Steam nunca se borran).
 
-#### Capturas de pantalla (datos de ejemplo — v1.3.0)
+#### Capturas de pantalla (datos de ejemplo — v1.4.0)
 
 | Pestaña Gamer y Prueba de VRAM (Español) | Pestaña Inicio (Inglés) |
 | :---: | :---: |
