@@ -77,7 +77,10 @@
             <p id="hero-status-sub" class="hero-sub" data-i18n="hero_ok_sub">Plugin KDE ativo e pronto para jogar.</p>
           </div>
         </div>
-        <div id="hero-saved-chip" class="hero-saved-chip hidden"></div>
+        <div class="status-hero-right">
+          <div id="hero-saved-chip" class="hero-saved-chip hidden"></div>
+          <button id="btn-home-clear-cache" class="btn btn-warn btn-sm" type="button" data-i18n="btn_home_clear_cache" title="Limpa ~/.cache/wescene-renderer e reinicia o plasmashell.">🧹 Limpar e Reiniciar</button>
+        </div>
       </section>
 
       <!-- Contextual Alerts (only visible when needed) -->
@@ -87,6 +90,14 @@
           <span data-i18n="recovery_desc">Nenhum jogo foi detectado rodando agora.</span>
         </div>
         <button id="btn-restore-gm" class="btn btn-accent btn-sm" type="button" data-i18n="btn_restore_gm">Restaurar Wallpapers</button>
+      </div>
+
+      <div id="banner-vk-crash" class="alert-bar alert-danger hidden">
+        <div>
+          <strong data-i18n="vk_crash_title">⚠️ Falha Vulkan (VK_ERROR_DEVICE_LOST) detectada no Plasma</strong>
+          <span data-i18n="vk_crash_desc">Uma cena animada pode estar derrubando sua GPU neste boot. Ative o Modo Seguro e teste outra cena ou um wallpaper de Vídeo.</span>
+        </div>
+        <button id="btn-vk-safe-mode" class="btn btn-danger btn-sm" type="button" data-i18n="btn_vk_safe_mode">Modo Seguro (Imagem Estática)</button>
       </div>
 
       <div id="home-updates-alert" class="alert-bar alert-info hidden">
@@ -153,7 +164,7 @@
       <section class="grid-summary">
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_app">Aplicativo</span>
-          <strong id="val-app">v1.4.1</strong>
+          <strong id="val-app">v1.4.2</strong>
         </div>
         <div class="summary-item">
           <span class="summary-lbl" data-i18n="card_plugin">Plugin KDE</span>
@@ -267,36 +278,64 @@
           </div>
 
           <!-- Gamer Optimization Preset -->
-          <div class="action-item preset-row">
-            <div class="preset-main">
-              <h3>
-                <span data-i18n="act_preset_title">Perfil de Otimização (FPS &amp; MSAA)</span>
-                <span class="tag-note" data-i18n="tag_reloads_plasma">Recarrega Plasma</span>
-              </h3>
-              <p data-i18n="act_preset_desc">Em GPUs de 8 GB, 30 FPS + MSAA desligado reduz carga sem perder fluidez.</p>
-              <div class="fps-slider-wrap">
-                <span class="fps-slider-lbl">FPS</span>
-                <input id="slider-fps" class="fps-slider" type="range" min="5" max="60" step="1" value="30" list="fps-ticks" />
-                <datalist id="fps-ticks">
-                  <option value="10"></option>
-                  <option value="15"></option>
-                  <option value="25"></option>
-                  <option value="30"></option>
-                  <option value="45"></option>
-                  <option value="60"></option>
-                </datalist>
-                <span id="val-fps-slider" class="fps-slider-val">30 FPS</span>
+          <div class="action-item toggle-row-stacked preset-row">
+            <div class="toggle-row-main">
+              <div class="preset-main">
+                <h3>
+                  <span data-i18n="act_preset_title">Perfil de Otimização (FPS &amp; MSAA)</span>
+                  <span class="tag-note" data-i18n="tag_reloads_plasma">Recarrega Plasma</span>
+                </h3>
+                <p data-i18n="act_preset_desc">Em GPUs de 8 GB, 30 FPS + MSAA desligado reduz carga sem perder fluidez.</p>
+                <div class="fps-slider-wrap">
+                  <span class="fps-slider-lbl">FPS</span>
+                  <input id="slider-fps" class="fps-slider" type="range" min="5" max="60" step="1" value="30" list="fps-ticks" />
+                  <datalist id="fps-ticks">
+                    <option value="10"></option>
+                    <option value="15"></option>
+                    <option value="25"></option>
+                    <option value="30"></option>
+                    <option value="45"></option>
+                    <option value="60"></option>
+                  </datalist>
+                  <span id="val-fps-slider" class="fps-slider-val">30 FPS</span>
+                </div>
+                <p class="fps-scale-hint" data-i18n="fps_scale_hint">Baixo: 10 • Médio: 15 • Alto: 25 • Ultra: 30</p>
+                <div class="preset-controls">
+                  <label class="msaa-check">
+                    <input id="chk-msaa-off" type="checkbox" checked />
+                    <span data-i18n="lbl_msaa_off">MSAA Desligado</span>
+                  </label>
+                </div>
               </div>
-              <p class="fps-scale-hint" data-i18n="fps_scale_hint">Baixo: 10 • Médio: 15 • Alto: 25 • Ultra: 30</p>
-              <div class="preset-controls">
-                <label class="msaa-check">
-                  <input id="chk-msaa-off" type="checkbox" checked />
-                  <span data-i18n="lbl_msaa_off">MSAA Desligado</span>
-                </label>
+              <div class="btn-group">
+                <button id="btn-apply-preset" class="btn btn-primary" type="button" data-i18n="btn_apply_preset">Aplicar</button>
               </div>
             </div>
-            <div class="btn-group">
-              <button id="btn-apply-preset" class="btn btn-primary" type="button" data-i18n="btn_apply_preset">Aplicar</button>
+
+            <!-- Live Risk Warning if current KDE settings exceed hardware recommendation -->
+            <div id="preset-risk-bar" class="risk-box hidden">
+              <div class="risk-box-top">
+                <div>
+                  <strong data-i18n="risk_banner_title">⚠️ Configuração de risco para o seu hardware</strong>
+                  <span id="risk-banner-sub" class="risk-sub"></span>
+                </div>
+                <div class="btn-group">
+                  <button id="btn-apply-recommended" class="btn btn-accent btn-sm" type="button" data-i18n="btn_apply_recommended">Aplicar Recomendado</button>
+                  <button id="btn-risk-details" class="btn btn-secondary btn-sm" type="button" data-i18n="btn_risk_details">Ver detalhes</button>
+                </div>
+              </div>
+              <div id="risk-details-panel" class="risk-details hidden">
+                <table class="risk-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="risk_col_item">Item</th>
+                      <th data-i18n="risk_col_current">Como está no seu PC</th>
+                      <th data-i18n="risk_col_rec">Recomendado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="risk-details-body"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -314,6 +353,9 @@
             <button id="btn-vram-bench" class="btn btn-accent" type="button" data-i18n="btn_vram_bench">Testar Economia</button>
           </div>
         </div>
+
+        <!-- Disabled reason notice (visible whenever Run VRAM Test is disabled) -->
+        <div id="bench-lock-note" class="bench-lock-note hidden"></div>
 
         <!-- Empty state -->
         <div id="bench-empty" class="bench-empty">
@@ -483,7 +525,7 @@
               <p data-i18n="act_cache_desc">Limpa ~/.cache/wescene-renderer e reinicia o plasmashell.</p>
             </div>
             <div class="btn-group">
-              <button id="btn-clear-cache" class="btn btn-ghost" type="button" data-i18n="btn_clear_cache">Limpar e Reiniciar</button>
+              <button id="btn-clear-cache" class="btn btn-warn" type="button" data-i18n="btn_clear_cache">Limpar e Reiniciar</button>
             </div>
           </div>
         </div>
@@ -609,6 +651,17 @@
     <div class="modal-actions">
       <button id="btn-modal-cancel" class="btn btn-ghost" type="button" data-i18n="btn_cancel">Cancelar</button>
       <button id="btn-modal-confirm" class="btn btn-danger" type="button" data-i18n="btn_confirm_uninstall">Sim, desinstalar tudo</button>
+    </div>
+  </dialog>
+
+  <!-- Hardware risk confirmation modal for heavy FPS/MSAA settings -->
+  <dialog id="hw-warn-dialog" class="modal">
+    <h3 data-i18n="hw_warn_title">Confirmar configuração pesada</h3>
+    <div id="hw-warn-summary" class="hw-warn-summary"></div>
+    <p id="hw-warn-body"></p>
+    <div class="modal-actions">
+      <button id="btn-hw-cancel" class="btn btn-ghost" type="button" data-i18n="btn_cancel">Cancelar</button>
+      <button id="btn-hw-confirm" class="btn btn-primary" type="button" data-i18n="btn_hw_confirm">Aplicar mesmo assim</button>
     </div>
   </dialog>
 

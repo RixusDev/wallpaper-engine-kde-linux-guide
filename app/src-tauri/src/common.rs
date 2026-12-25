@@ -334,6 +334,10 @@ pub fn parse_game_mode_probe(output: &str) -> Option<bool> {
     }
 }
 
+pub fn has_vk_device_lost(log: &str) -> bool {
+    log.contains("VK_ERROR_DEVICE_LOST")
+}
+
 pub fn median_u64(values: &[u64]) -> Option<u64> {
     if values.is_empty() {
         return None;
@@ -435,5 +439,16 @@ mod tests {
         assert_eq!(parse_game_mode_probe("we\n"), Some(false));
         assert_eq!(parse_game_mode_probe("unknown"), None);
         assert_eq!(parse_game_mode_probe(""), None);
+    }
+
+    #[test]
+    fn test_has_vk_device_lost() {
+        assert!(has_vk_device_lost(
+            "Dec 25 16:40:12 cachyos plasmashell[1234]: VulkanRender.cpp:145 VK_ERROR_DEVICE_LOST"
+        ));
+        assert!(!has_vk_device_lost(
+            "Dec 25 16:40:12 cachyos plasmashell[1234]: normal startup message"
+        ));
+        assert!(!has_vk_device_lost(""));
     }
 }

@@ -20,6 +20,9 @@ const I18N = {
     recovery_title: "Modo Jogo ficou ativo de uma sessão anterior",
     recovery_desc: "Nenhum jogo foi detectado rodando agora.",
     btn_restore_gm: "Restaurar Wallpapers",
+    vk_crash_title: "⚠️ Falha Vulkan (VK_ERROR_DEVICE_LOST) detectada no Plasma",
+    vk_crash_desc: "Uma cena animada pode estar derrubando sua GPU neste boot. Ative o Modo Seguro e teste outra cena ou um wallpaper de Vídeo.",
+    btn_vk_safe_mode: "Modo Seguro (Imagem Estática)",
     home_updates_avail: "Há atualizações disponíveis",
     btn_view_updates: "Ver atualizações",
     onboarding_title: "Primeiros passos",
@@ -66,6 +69,19 @@ const I18N = {
     bench_before: "Com Wallpaper Engine",
     bench_after: "Em Modo Jogo",
     bench_history_title: "Últimas medições",
+    bench_lock_auto: "Desative o Modo Jogo Automático temporariamente para rodar o teste.",
+    bench_lock_manual: "Desative o Modo Jogo primeiro para medir com o Wallpaper Engine ativo.",
+    bench_lock_sensor: "Sensor de VRAM indisponível nesta GPU (requer AMD ou NVIDIA).",
+    bench_lock_not_installed: "Instale o atalho do Modo Jogo na aba Manutenção para habilitar o teste.",
+    hw_warn_title: "Confirmar configuração pesada",
+    btn_hw_confirm: "Aplicar mesmo assim",
+    risk_banner_title: "⚠️ Configuração de risco para o seu hardware",
+    btn_apply_recommended: "Aplicar Recomendado",
+    btn_risk_details: "Ver detalhes",
+    btn_risk_details_hide: "Ocultar detalhes",
+    risk_col_item: "Configuração",
+    risk_col_current: "Como está no seu PC",
+    risk_col_rec: "Recomendado",
     sec_updates: "Atualizações",
     btn_update_all: "Atualizar Tudo (Ordem Segura)",
     kconfig_warn_title: "Aviso de compatibilidade do Plugin KDE",
@@ -100,6 +116,7 @@ const I18N = {
     act_cache_title: "Limpar Cache de Shaders",
     act_cache_desc: "Limpa ~/.cache/wescene-renderer e reinicia o plasmashell.",
     btn_clear_cache: "Limpar e Reiniciar",
+    btn_home_clear_cache: "🧹 Limpar e Reiniciar",
     sec_tips: "Recomendações e Dicas",
     tips_badge: "Guia rápido",
     tip1_title: "🎮 GPUs de 8 GB e jogos pesados",
@@ -163,6 +180,9 @@ const I18N = {
     recovery_title: "Game Mode remained active from a previous session",
     recovery_desc: "No running game was detected right now.",
     btn_restore_gm: "Restore Wallpapers",
+    vk_crash_title: "⚠️ Vulkan crash (VK_ERROR_DEVICE_LOST) detected in Plasma",
+    vk_crash_desc: "An animated Scene wallpaper may be crashing your GPU on this boot. Enable Safe Mode and try another scene or a Video wallpaper.",
+    btn_vk_safe_mode: "Safe Mode (Static Image)",
     home_updates_avail: "Updates available",
     btn_view_updates: "View updates",
     onboarding_title: "Getting started",
@@ -209,6 +229,19 @@ const I18N = {
     bench_before: "With Wallpaper Engine",
     bench_after: "In Game Mode",
     bench_history_title: "Recent measurements",
+    bench_lock_auto: "Temporarily disable Auto Game Mode to run the VRAM test.",
+    bench_lock_manual: "Disable Game Mode first so the test can measure with Wallpaper Engine active.",
+    bench_lock_sensor: "VRAM sensor unavailable on this GPU (requires AMD or NVIDIA).",
+    bench_lock_not_installed: "Install the Game Mode shortcut in Maintenance to enable this test.",
+    hw_warn_title: "Confirm heavy configuration",
+    btn_hw_confirm: "Apply anyway",
+    risk_banner_title: "⚠️ Risky configuration for your hardware",
+    btn_apply_recommended: "Apply Recommended",
+    btn_risk_details: "View details",
+    btn_risk_details_hide: "Hide details",
+    risk_col_item: "Setting",
+    risk_col_current: "Your PC right now",
+    risk_col_rec: "Recommended",
     sec_updates: "Updates",
     btn_update_all: "Update All (Safe Order)",
     kconfig_warn_title: "KDE Plugin Compatibility Warning",
@@ -243,6 +276,7 @@ const I18N = {
     act_cache_title: "Clear Shader Cache",
     act_cache_desc: "Clears ~/.cache/wescene-renderer and restarts plasmashell.",
     btn_clear_cache: "Clear & Restart",
+    btn_home_clear_cache: "🧹 Clear & Restart",
     sec_tips: "Recommendations & Tips",
     tips_badge: "Quick guide",
     tip1_title: "🎮 8 GB GPUs & heavy games",
@@ -306,6 +340,9 @@ const I18N = {
     recovery_title: "El Modo Juego quedó activo de una sesión anterior",
     recovery_desc: "No se detectó ningún juego ejecutándose ahora.",
     btn_restore_gm: "Restaurar Fondos",
+    vk_crash_title: "⚠️ Fallo Vulkan (VK_ERROR_DEVICE_LOST) detectado en Plasma",
+    vk_crash_desc: "Una escena animada puede estar bloqueando tu GPU en este arranque. Activa el Modo Seguro y prueba otra escena o un fondo de Vídeo.",
+    btn_vk_safe_mode: "Modo Seguro (Imagen Estática)",
     home_updates_avail: "Hay actualizaciones disponibles",
     btn_view_updates: "Ver actualizaciones",
     onboarding_title: "Primeros pasos",
@@ -352,6 +389,19 @@ const I18N = {
     bench_before: "Con Wallpaper Engine",
     bench_after: "En Modo Juego",
     bench_history_title: "Últimas mediciones",
+    bench_lock_auto: "Desactiva temporalmente el Modo Juego Automático para ejecutar la prueba.",
+    bench_lock_manual: "Desactiva el Modo Juego primero para medir con Wallpaper Engine activo.",
+    bench_lock_sensor: "Sensor de VRAM no disponible en esta GPU (requiere AMD o NVIDIA).",
+    bench_lock_not_installed: "Instala el atajo del Modo Juego en Mantenimiento para habilitar la prueba.",
+    hw_warn_title: "Confirmar configuración exigente",
+    btn_hw_confirm: "Aplicar de todos modos",
+    risk_banner_title: "⚠️ Configuración de riesgo para tu hardware",
+    btn_apply_recommended: "Aplicar Recomendado",
+    btn_risk_details: "Ver detalles",
+    btn_risk_details_hide: "Ocultar detalles",
+    risk_col_item: "Ajuste",
+    risk_col_current: "Como está en tu PC",
+    risk_col_rec: "Recomendado",
     sec_updates: "Actualizaciones",
     btn_update_all: "Actualizar Todo (Orden Seguro)",
     kconfig_warn_title: "Aviso de compatibilidad del Plugin KDE",
@@ -386,6 +436,7 @@ const I18N = {
     act_cache_title: "Limpiar Caché de Shaders",
     act_cache_desc: "Limpia ~/.cache/wescene-renderer y reinicia plasmashell.",
     btn_clear_cache: "Limpiar y Reiniciar",
+    btn_home_clear_cache: "🧹 Limpiar y Reiniciar",
     sec_tips: "Recomendaciones y Consejos",
     tips_badge: "Guía rápida",
     tip1_title: "🎮 GPUs de 8 GB y juegos exigentes",
@@ -584,6 +635,77 @@ function getPendingUpdatesList() {
   return items;
 }
 
+function getRecommendedProfile(st) {
+  if (!st) return null;
+  const totalMb = st.vram_total_mb;
+  const monitors = st.monitor_count || 1;
+  // >= 12 GB VRAM: plenty of headroom, no warning
+  if (totalMb !== null && totalMb >= 11500) {
+    return { maxFps: 60, recFps: 30, requireMsaaOff: false, totalMb, monitors, vendor: st.gpu_vendor || "GPU" };
+  }
+  // <= 6 GB VRAM or iGPU
+  if (totalMb === null || totalMb <= 6500) {
+    return { maxFps: 25, recFps: 25, requireMsaaOff: true, totalMb, monitors, vendor: st.gpu_vendor || "GPU" };
+  }
+  // 8 GB VRAM
+  return { maxFps: 30, recFps: 30, requireMsaaOff: true, totalMb, monitors, vendor: st.gpu_vendor || "GPU" };
+}
+
+function renderAppliedRiskBanner() {
+  const box = document.getElementById("preset-risk-bar");
+  if (!lastStatus || !lastStatus.plugin_version) {
+    box.classList.add("hidden");
+    return;
+  }
+  const rec = getRecommendedProfile(lastStatus);
+  if (!rec) {
+    box.classList.add("hidden");
+    return;
+  }
+
+  const curFps = lastStatus.wallpaper_fps;
+  const curMsaaOff = lastStatus.wallpaper_msaa_off;
+  const fpsTooHigh = curFps !== null && curFps !== undefined && curFps > rec.maxFps;
+  const msaaRisky = rec.requireMsaaOff && curMsaaOff === false;
+
+  if (!fpsTooHigh && !msaaRisky) {
+    box.classList.add("hidden");
+    return;
+  }
+
+  box.classList.remove("hidden");
+  const vramLabel = rec.totalMb ? `${(rec.totalMb / 1024).toFixed(1)} GB VRAM` : "iGPU / VRAM ≤ 4 GB";
+  const monWord = rec.monitors === 1 ? "monitor" : (lang === "en" ? "monitors" : "monitores");
+  document.getElementById("risk-banner-sub").textContent = `${rec.vendor} • ${vramLabel} • ${rec.monitors} ${monWord}`;
+
+  const tbody = document.getElementById("risk-details-body");
+  tbody.innerHTML = "";
+
+  const addRow = (name, curVal, recVal, isBad) => {
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td");
+    td1.textContent = name;
+    const td2 = document.createElement("td");
+    td2.textContent = curVal;
+    td2.className = isBad ? "risk-val-bad" : "risk-val-ok";
+    const td3 = document.createElement("td");
+    td3.textContent = recVal;
+    td3.className = "risk-val-ok";
+    tr.append(td1, td2, td3);
+    tbody.appendChild(tr);
+  };
+
+  const msaaOnTxt = lang === "pt" ? "Ligado" : lang === "es" ? "Activado" : "On";
+  const msaaOffTxt = lang === "pt" ? "Desligado" : lang === "es" ? "Desactivado" : "Off";
+
+  if (curFps !== null && curFps !== undefined) {
+    addRow("FPS", `${curFps} FPS`, `≤ ${rec.recFps} FPS`, fpsTooHigh);
+  }
+  if (curMsaaOff !== null && curMsaaOff !== undefined) {
+    addRow("MSAA", curMsaaOff ? msaaOffTxt : msaaOnTxt, rec.requireMsaaOff ? msaaOffTxt : msaaOnTxt, msaaRisky);
+  }
+}
+
 function applySmartUI() {
   if (isBusy) return;
 
@@ -743,10 +865,27 @@ function applySmartUI() {
   setSwitch("switch-gp", "lbl-switch-gp", gpActive, false);
   setSwitch("switch-tray", "lbl-switch-tray", trayActive, false);
 
-  // VRAM Benchmark button lock
+  // VRAM Benchmark button lock + clear reason notice
   const btnBench = document.getElementById("btn-vram-bench");
+  const lockNote = document.getElementById("bench-lock-note");
   const hasVramSensor = lastStatus && lastStatus.vram_used_mb !== null;
-  btnBench.disabled = !gmInstalled || gmActive || autoGmActive || !hasVramSensor;
+  let benchReason = "";
+  if (!gmInstalled) {
+    benchReason = t("bench_lock_not_installed");
+  } else if (autoGmActive) {
+    benchReason = t("bench_lock_auto");
+  } else if (gmActive) {
+    benchReason = t("bench_lock_manual");
+  } else if (lastStatus && !hasVramSensor) {
+    benchReason = t("bench_lock_sensor");
+  }
+  btnBench.disabled = Boolean(benchReason) || !lastStatus;
+  if (benchReason) {
+    lockNote.textContent = `ℹ️ ${benchReason}`;
+    lockNote.classList.remove("hidden");
+  } else {
+    lockNote.classList.add("hidden");
+  }
 
   // Maintenance Buttons
   const btnLc = document.getElementById("btn-lc-fix");
@@ -769,6 +908,7 @@ function applySmartUI() {
   btnResetSc.disabled = !gmInstalled;
   kbdSc.textContent = gmInstalled ? ((lastStatus && lastStatus.game_mode_shortcut) || "Ctrl+Shift+'") : "—";
 
+  renderAppliedRiskBanner();
   updateFooterAutoCheck();
 }
 
@@ -781,6 +921,8 @@ function applyLang() {
     const key = el.getAttribute("data-i18n");
     el.textContent = t(key);
   });
+  const homeCacheBtn = document.getElementById("btn-home-clear-cache");
+  if (homeCacheBtn) homeCacheBtn.title = t("act_cache_desc");
   if (lastBench) renderBenchVisual(lastBench);
   applySmartUI();
 }
@@ -868,17 +1010,36 @@ async function refreshStatus() {
 
     // Alerts
     document.getElementById("banner-recovery").classList.toggle("hidden", !st.stale_game_mode_recovery);
+    document.getElementById("banner-vk-crash").classList.toggle("hidden", !st.vulkan_device_lost_detected || gmOn);
     document.getElementById("banner-kconfig").classList.toggle("hidden", !st.kconfig_update_warning);
     if (st.kconfig_update_warning) {
       document.getElementById("kconfig-warn-detail").textContent =
         `${t("kconfig_warn_desc")} (${st.kconfig_update_warning})`;
     }
 
-    // Home last saved VRAM chip
+    // Home last saved VRAM chip (green only when Game Mode is active; neutral history label when OFF)
     const heroSaved = document.getElementById("hero-saved-chip");
     if (st.last_vram_saved_mb) {
       heroSaved.classList.remove("hidden");
-      heroSaved.textContent = `-${st.last_vram_saved_mb} MB VRAM`;
+      heroSaved.classList.toggle("active", gmOn);
+      if (gmOn) {
+        heroSaved.textContent =
+          lang === "pt"
+            ? `Economizando ~${st.last_vram_saved_mb} MB`
+            : lang === "es"
+              ? `Ahorrando ~${st.last_vram_saved_mb} MB`
+              : `Saving ~${st.last_vram_saved_mb} MB`;
+      } else {
+        heroSaved.textContent =
+          lang === "pt"
+            ? `Último teste: ~${st.last_vram_saved_mb} MB`
+            : lang === "es"
+              ? `Última prueba: ~${st.last_vram_saved_mb} MB`
+              : `Last test: ~${st.last_vram_saved_mb} MB`;
+      }
+      heroSaved.title = st.last_vram_saved_at
+        ? `${st.last_vram_saved_mb} MB (${st.last_vram_saved_at})`
+        : `${st.last_vram_saved_mb} MB`;
     } else {
       heroSaved.classList.add("hidden");
     }
@@ -997,6 +1158,9 @@ document.getElementById("btn-home-gm").addEventListener("click", () =>
 document.getElementById("btn-restore-gm").addEventListener("click", () =>
   runAction("restore_game_mode", t("btn_restore_gm"))
 );
+document.getElementById("btn-vk-safe-mode").addEventListener("click", () =>
+  runAction("enable_safe_mode", t("btn_vk_safe_mode"))
+);
 
 document.getElementById("btn-update-all").addEventListener("click", runUpdateAllSafe);
 document.getElementById("btn-sync-repo").addEventListener("click", () =>
@@ -1047,9 +1211,87 @@ document.getElementById("slider-fps").addEventListener("input", (e) => {
   document.getElementById("val-fps-slider").textContent = `${selectedFps} FPS`;
 });
 
+let pendingPresetApply = null;
+
+function evaluateHardwareRisk(fps, msaaOff) {
+  if (!lastStatus) return null;
+  const totalMb = lastStatus.vram_total_mb; // null on Intel/unknown iGPU
+  const monitors = lastStatus.monitor_count || 1;
+  const vendor = lastStatus.gpu_vendor || "GPU";
+  const isHeavySetting = fps > 30 || !msaaOff;
+  if (!isHeavySetting) return null;
+
+  // High-VRAM GPUs (>= 12 GB) never get warned
+  if (totalMb !== null && totalMb >= 11500) return null;
+
+  const isLowVram = totalMb === null || totalMb <= 6500; // <= 6 GB or iGPU
+  const isMidVramHeavy =
+    totalMb !== null &&
+    totalMb <= 8500 &&
+    monitors >= 2 &&
+    ((fps > 30 && !msaaOff) || fps >= 45);
+
+  if (!isLowVram && !isMidVramHeavy) return null;
+
+  const vramLabel = totalMb ? `${(totalMb / 1024).toFixed(1)} GB VRAM` : "iGPU / VRAM ≤ 4 GB";
+  const monWord = monitors === 1 ? "monitor" : (lang === "en" ? "monitors" : "monitores");
+  const summary = `${vendor} • ${vramLabel} • ${monitors} ${monWord}`;
+  const settingStr = `${fps} FPS${msaaOff ? "" : " + MSAA ON"}`;
+
+  let body;
+  if (lang === "pt") {
+    body = `Você escolheu ${settingStr}. No seu hardware (${vramLabel}, ${monitors} ${monWord}), essa configuração pode aumentar bastante o uso de VRAM ou causar travamentos/quedas do Plasma em cenas pesadas. Recomendamos até 30 FPS com MSAA desligado. Deseja aplicar mesmo assim?`;
+  } else if (lang === "es") {
+    body = `Elegiste ${settingStr}. En tu hardware (${vramLabel}, ${monitors} ${monWord}), esta configuración puede aumentar mucho el uso de VRAM o causar inestabilidad en Plasma con escenas pesadas. Recomendamos hasta 30 FPS con MSAA desactivado. ¿Aplicar de todos modos?`;
+  } else {
+    body = `You selected ${settingStr}. On your hardware (${vramLabel}, ${monitors} ${monWord}), this can significantly increase VRAM usage or cause Plasma instability on heavy scenes. We recommend up to 30 FPS with MSAA Off. Apply anyway?`;
+  }
+  return { summary, body };
+}
+
+const hwWarnDialog = document.getElementById("hw-warn-dialog");
+document.getElementById("btn-hw-cancel").addEventListener("click", () => {
+  pendingPresetApply = null;
+  hwWarnDialog.close();
+});
+document.getElementById("btn-hw-confirm").addEventListener("click", () => {
+  hwWarnDialog.close();
+  if (pendingPresetApply) {
+    const { fps, msaaOff } = pendingPresetApply;
+    pendingPresetApply = null;
+    runAction("apply_gamer_preset", t("btn_apply_preset"), { fps, msaaOff });
+  }
+});
+
 document.getElementById("btn-apply-preset").addEventListener("click", () => {
   const msaaOff = document.getElementById("chk-msaa-off").checked;
+  const risk = evaluateHardwareRisk(selectedFps, msaaOff);
+  if (risk) {
+    pendingPresetApply = { fps: selectedFps, msaaOff };
+    document.getElementById("hw-warn-summary").textContent = risk.summary;
+    document.getElementById("hw-warn-body").textContent = risk.body;
+    hwWarnDialog.showModal();
+    return;
+  }
   runAction("apply_gamer_preset", t("btn_apply_preset"), { fps: selectedFps, msaaOff });
+});
+
+document.getElementById("btn-apply-recommended").addEventListener("click", () => {
+  const rec = getRecommendedProfile(lastStatus);
+  if (!rec) return;
+  selectedFps = rec.recFps;
+  document.getElementById("slider-fps").value = String(rec.recFps);
+  document.getElementById("val-fps-slider").textContent = `${rec.recFps} FPS`;
+  document.getElementById("chk-msaa-off").checked = true;
+  runAction("apply_gamer_preset", t("btn_apply_recommended"), { fps: rec.recFps, msaaOff: true });
+});
+
+document.getElementById("btn-risk-details").addEventListener("click", () => {
+  const panel = document.getElementById("risk-details-panel");
+  const btn = document.getElementById("btn-risk-details");
+  const willOpen = panel.classList.contains("hidden");
+  panel.classList.toggle("hidden", !willOpen);
+  btn.textContent = willOpen ? t("btn_risk_details_hide") : t("btn_risk_details");
 });
 
 /* Visual VRAM Benchmark with step progress & Copy Result */
@@ -1132,6 +1374,7 @@ document.getElementById("btn-uninstall-gm").addEventListener("click", () => runA
 document.getElementById("btn-uninstall-repo").addEventListener("click", () => runAction("uninstall_repository", t("un_repo_title")));
 document.getElementById("btn-uninstall-plugin").addEventListener("click", () => runAction("uninstall_plugin", t("btn_un_plugin")));
 document.getElementById("btn-clear-cache").addEventListener("click", () => runAction("clear_cache_and_restart", t("btn_clear_cache")));
+document.getElementById("btn-home-clear-cache").addEventListener("click", () => runAction("clear_cache_and_restart", t("btn_clear_cache")));
 
 document.getElementById("btn-auto-logs").addEventListener("click", () => {
   document.getElementById("log-details").open = true;

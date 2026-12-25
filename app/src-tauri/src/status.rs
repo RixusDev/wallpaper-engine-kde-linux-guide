@@ -1,5 +1,5 @@
 use crate::common::{
-    clamp_restore_delay, home_dir, parse_game_mode_probe, parse_ignore_list,
+    clamp_restore_delay, has_vk_device_lost, home_dir, parse_game_mode_probe, parse_ignore_list,
     parse_vram_saved_record, qt_keycode_to_label, repo_dir, run_cmd, APP_VERSION,
     PLASMA_GET_DESKTOPS_JS, WE_PLUGIN_ID,
 };
@@ -36,6 +36,8 @@ pub struct SystemStatus {
     pub vram_total_mb: Option<u64>,
     pub gpu_busy_percent: Option<u64>,
     pub gpu_vendor: Option<String>,
+    pub monitor_count: u32,
+    pub vulkan_device_lost_detected: bool,
 }
 
 pub fn get_local_commit() -> Option<String> {
@@ -331,6 +333,40 @@ pub fn is_minimize_to_tray_enabled() -> bool {
         .unwrap_or(false)
 }
 
+fn read_monitor_count() -> u32 {
+    let script = format!("{}print(getAllDesktops().length);", PLASMA_GET_DESKTOPS_JS);
+    run_cmd(
+        "qdbus6",
+        &[
+            "org.kde.plasmashell",
+            "/PlasmaShell",
+            "org.kde.PlasmaShell.evaluateScript",
+            &script,
+        ],
+    )
+    .ok()
+    .and_then(|s| s.trim().parse::<u32>().ok())
+    .filter(|&n| n > 0)
+    .unwrap_or(1)
+}
+
+fn detect_recent_vk_device_lost() -> bool {
+    run_cmd(
+        "journalctl",
+        &[
+            "--user",
+            "-u",
+            "plasma-plasmashell",
+            "-b",
+            "-n",
+            "120",
+            "--no-pager",
+        ],
+    )
+    .map(|out| has_vk_device_lost(&out))
+    .unwrap_or(false)
+}
+
 pub fn get_system_status_sync() -> SystemStatus {
     let home = home_dir();
     let rdir = repo_dir();
@@ -405,6 +441,8 @@ pub fn get_system_status_sync() -> SystemStatus {
         vram_total_mb: gpu.vram_total_mb,
         gpu_busy_percent: gpu.gpu_busy_percent,
         gpu_vendor: gpu.gpu_vendor,
+        monitor_count: read_monitor_count(),
+        vulkan_device_lost_detected: detect_recent_vk_device_lost(),
     }
 }
 
@@ -451,7 +489,7 @@ pub fn generate_diagnostics_sync() -> String {
          - **Plasma:** {}\n\
          - **Session:** {}\n\
          - **Locale:** {}\n\
-         - **GPU / VRAM:** {}\n\
+         - **GPU / VRAM:** {} ({} monitor(s))\n\
          - **KDE Plugin:** {}\n\
          - **Local Repo:** {}\n\
          - **LC_NUMERIC=C Fix:** {}\n\
@@ -461,6 +499,7 @@ pub fn generate_diagnostics_sync() -> String {
          - **Minimize to Tray:** {}\n\
          - **Wallpaper Preset:** FPS={}, MSAA={}\n\
          - **Last Measured VRAM Saved:** {}\n\
+         - **Recent VK_ERROR_DEVICE_LOST (current boot):** {}\n\
          - **Game Mode:** {} (Active: {}, Shortcut: {})\n",
         status.app_version,
         distro,
@@ -469,6 +508,7 @@ pub fn generate_diagnostics_sync() -> String {
         session,
         locale,
         gpu_line,
+        status.monitor_count,
         plugin_line,
         status.local_commit.as_deref().unwrap_or("Not cloned"),
         if status.lc_numeric_active { "Enabled" } else { "Disabled" },
@@ -486,6 +526,7 @@ pub fn generate_diagnostics_sync() -> String {
             None => "default",
         },
         status.last_vram_saved_mb.map(|m| format!("{} MB", m)).unwrap_or_else(|| "N/A".to_string()),
+        if status.vulkan_device_lost_detected { "Yes" } else { "No" },
         if status.game_mode_installed { "Installed" } else { "Not installed" },
         match status.game_mode_active {
             Some(true) => "Yes",

@@ -1,6 +1,6 @@
 [package]
 name = "we-kde-helper"
-version = "1.4.1"
+version = "1.4.2"
 description = "WallOff — Optimizer & Game Mode for Wallpaper Engine on KDE Plasma 6 (Linux)"
 authors = ["RixusDev"]
 license = "MIT"

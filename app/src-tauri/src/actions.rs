@@ -500,6 +500,40 @@ pub fn restore_game_mode_sync() -> ActionResult {
     }
 }
 
+pub fn enable_safe_mode_sync() -> ActionResult {
+    let bin_dir = home_dir().join(".local/bin");
+    let script = bin_dir.join("wallpaper-game-mode.sh");
+    if !script.exists() {
+        if let Err(e) = fs::create_dir_all(&bin_dir) {
+            return ActionResult::err(
+                "Erro ao criar ~/.local/bin.",
+                "Failed to create ~/.local/bin.",
+                e.to_string(),
+            );
+        }
+        if let Err(e) = fs::write(&script, GAME_MODE_SCRIPT) {
+            return ActionResult::err(
+                "Erro ao gravar wallpaper-game-mode.sh.",
+                "Failed to write wallpaper-game-mode.sh.",
+                e.to_string(),
+            );
+        }
+        let _ = run_cmd("chmod", &["+x", &script.to_string_lossy()]);
+    }
+    match run_cmd("bash", &[&script.to_string_lossy(), "on"]) {
+        Ok(out) => ActionResult::ok(
+            "Modo Seguro ativado! Seus monitores foram trocados para imagem estática. Troque a cena problemática ou use um wallpaper de Vídeo antes de reativar.",
+            "Safe Mode enabled! Your monitors were switched to a static image. Switch to another scene or a Video wallpaper before re-enabling.",
+            out,
+        ),
+        Err(e) => ActionResult::err(
+            "Erro ao ativar o Modo Seguro (imagem estática).",
+            "Failed to enable Safe Mode (static image).",
+            e,
+        ),
+    }
+}
+
 pub fn set_battery_mode_sync(enable: bool) -> ActionResult {
     let cfg_dir = home_dir().join(".config/we-kde-helper");
     if let Err(e) = fs::create_dir_all(&cfg_dir) {

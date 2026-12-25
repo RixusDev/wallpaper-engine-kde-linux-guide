@@ -64,7 +64,7 @@ Solo se listan pruebas verificadas. ¿Probaste en otra distro o GPU (especialmen
 | Distro | Escritorio / Sesión | GPU | Estado | Notas |
 |---|---|---|---|---|
 | **CachyOS / Arch Linux** | KDE Plasma 6 (Wayland) | AMD Radeon RX 7600 (8 GB) | ✅ Verificado | Soporte completo (~457–471 MB VRAM liberados en 2 monitores 1080p) |
-| **Arch Linux** | KDE Plasma 6 (Wayland) | NVIDIA GTX 1660 SUPER (6 GB) | ⚠️ Parcial (requiere `v1.5.4+`) | Escenas pesadas en `v1.5-1` pueden provocar `VK_ERROR_DEVICE_LOST`; usa `v1.5.4+`, 15–25 FPS + MSAA Off o fondos de Vídeo |
+| **CachyOS / Arch Linux** | KDE Plasma 6 (Wayland) | NVIDIA GTX 1660 SUPER (6 GB) | ⚠️ Parcial (según escena) | WallOff funciona bien; algunas escenas Vulkan (ej. Workshop `2030461737`) pueden causar `VK_ERROR_DEVICE_LOST` en `plasmashell` incluso en `v1.5.4-1` — prueba otra escena o usa fondos de Vídeo y revisa `NVRM: Xid` en `journalctl -k` |
 | Otras distros / Intel | KDE Plasma 6 | NVIDIA / Intel | 🧪 Se agradecen reportes | Incluye fallback `nvidia-smi`; la instalación automática del plugin usa `pacman` (base Arch) |
 
 ---

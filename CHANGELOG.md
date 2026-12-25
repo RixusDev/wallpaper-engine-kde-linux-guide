@@ -2,6 +2,17 @@
 
 All notable changes to **WallOff** (formerly *Wallpaper Engine KDE Helper*) and the accompanying scripts are documented here.
 
+## [1.4.2] - 2026-12-25
+
+### Added
+- **Automatic `VK_ERROR_DEVICE_LOST` crash detector & 1-click Safe Mode**: checks `plasma-plasmashell` logs for the current boot; if a Vulkan device-loss crash is detected while Wallpaper Engine is active, displays an emergency banner on the **Home** tab with a 1-click **Safe Mode (Static Image)** button and includes the status in **Copy Diagnostics**.
+- **Hardware-aware risk banner & confirmation dialog**: detects GPU VRAM total and active monitor count (`monitor_count`). If the currently applied KDE wallpaper settings exceed what is recommended for the hardware, displays a live risk warning with a 1-click **Apply Recommended** button and a **View details** comparison table (`Your PC` vs `Recommended`), plus a confirmation dialog before applying heavy FPS/MSAA presets. High-VRAM GPUs (`≥ 12 GB`) and safe presets apply immediately with no prompt.
+- **Clear VRAM Benchmark lock notice**: displays the exact reason whenever **Run VRAM Test** is disabled (e.g. instructing users to temporarily disable Auto Game Mode).
+- **Quick emergency "Clear & Restart" button on Home + highlighted Maintenance button**: added a compact amber **Clear & Restart** button right in the **Home** status bar for quick recovery (clears `~/.cache/wescene-renderer` and restarts `plasmashell`), and highlighted the matching button in **Maintenance**.
+
+### Changed
+- **Accurate NVIDIA GTX 1660 SUPER notes**: updated the Compatibility Matrix and Troubleshooting sections in `README.md`, `README.pt-BR.md`, and `README.es.md` to reflect that certain Vulkan Scene wallpapers can trigger `VK_ERROR_DEVICE_LOST` even on plugin `v1.5.4-1`, recommending testing another scene / Video wallpaper and checking `journalctl -k` for `NVRM: Xid`.
+
 ## [1.4.1] - 2026-12-25
 
 ### Changed

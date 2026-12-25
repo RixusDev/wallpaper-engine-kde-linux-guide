@@ -109,6 +109,11 @@ async fn restore_game_mode() -> ActionResult {
 }
 
 #[tauri::command]
+async fn enable_safe_mode() -> ActionResult {
+    spawn_action(actions::enable_safe_mode_sync).await
+}
+
+#[tauri::command]
 async fn set_battery_mode(enable: bool) -> ActionResult {
     spawn_action(move || actions::set_battery_mode_sync(enable)).await
 }
@@ -258,6 +263,7 @@ fn main() {
             apply_gamer_preset,
             save_autogame_settings,
             restore_game_mode,
+            enable_safe_mode,
             uninstall_game_mode,
             toggle_game_mode,
             set_global_pause,

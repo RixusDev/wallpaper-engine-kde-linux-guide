@@ -178,9 +178,9 @@ Alguns wallpapers da Oficina usam shaders customizados com índice `float` em ar
 - Se aparecer `'[]' : scalar integer expression required`, o problema é esse shader específico do wallpaper (pode desativar o visualizador nas propriedades do wallpaper ou corrigir o cast para `int(...)` no shader).
 
 ### GPUs NVIDIA (ex.: GTX 1660 SUPER 6 GB) — `VK_ERROR_DEVICE_LOST` / Plasma fechando
-Cenas Vulkan (**Scene**) pesadas — especialmente em versões antigas do plugin como `v1.5-1` — podem disparar `VK_ERROR_DEVICE_LOST` dentro do `plasmashell` em GPUs NVIDIA de 6 GB.
-- Atualize o sistema (`sudo pacman -Syu`) e use o plugin **`v1.5.4+`** (que inclui recuperação automática de *device-loss*).
-- Reduza para **15–25 FPS + MSAA Desligado** pelo slider do WallOff, ou prefira wallpapers de **Vídeo** em vez de **Scene** se a instabilidade continuar.
+Certas cenas Vulkan (**Scene**) podem disparar `VK_ERROR_DEVICE_LOST` (`VulkanRender.cpp`) dentro do `plasmashell` em NVIDIA Wayland mesmo no plugin `v1.5.4-1` e com FPS baixo.
+- Se isso ocorrer, troque para imagem estática (o WallOff detecta esse erro na aba **Início** e oferece um botão **Modo Seguro** de 1 clique).
+- Teste outra cena ou prefira wallpapers de **Vídeo** em vez de **Scene**, e confira `journalctl -k` procurando por códigos `NVRM: Xid`.
 
 ---
 
@@ -200,7 +200,7 @@ Apenas relatos verificados entram nesta tabela. Testou em outra distro ou GPU (e
 | Distro | Desktop / Sessão | GPU | Status | Observações |
 |---|---|---|---|---|
 | **CachyOS / Arch Linux** | KDE Plasma 6 (Wayland) | AMD Radeon RX 7600 (8 GB) | ✅ Verificado | Suporte completo (plugin nativo, Modo Jogo, Automático, VRAM ao vivo) |
-| **Arch Linux** | KDE Plasma 6 (Wayland) | NVIDIA GTX 1660 SUPER (6 GB) | ⚠️ Parcial (requer `v1.5.4+`) | Cenas pesadas na `v1.5-1` podem causar `VK_ERROR_DEVICE_LOST`; use `v1.5.4+`, 15–25 FPS + MSAA Off ou wallpapers de Vídeo |
+| **CachyOS / Arch Linux** | KDE Plasma 6 (Wayland) | NVIDIA GTX 1660 SUPER (6 GB) | ⚠️ Parcial (depende da cena) | O WallOff funciona normalmente; algumas cenas Vulkan (ex.: Workshop `2030461737`) podem disparar `VK_ERROR_DEVICE_LOST` no `plasmashell` mesmo na `v1.5.4-1` — teste outra cena ou use wallpapers de Vídeo e cheque `NVRM: Xid` em `journalctl -k` |
 | Outras distros / Intel | KDE Plasma 6 | NVIDIA / Intel | 🧪 Relatos bem-vindos | Fallback de VRAM via `nvidia-smi` incluído; instalação automática do plugin usa `pacman` (base Arch) |
 
 ---
