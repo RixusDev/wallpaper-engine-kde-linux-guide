@@ -159,6 +159,7 @@ If the app closes immediately on launch with `FileNotFoundError: .../icudt68.dll
   1. **Stale local copy overriding `/usr/share`**: if you previously installed the plugin manually in `~/.local/share/plasma/wallpapers/com.github.captsilver.wallpaperEngineKde` (or the old `catsout` fork), remove that folder so Plasma loads the updated system package, then run `systemctl --user restart plasma-plasmashell.service`.
   2. **Outdated KDE Frameworks (`kconfig` missing symbol like `KConfig::syncNow`)**: update your system first (`sudo pacman -Syu`) before installing the prebuilt `.pkg.tar.zst`, or build `v1.5.4+` from source on your machine.
 - **Audio visualizer renders as a solid white rectangle**: check `journalctl --user -u plasma-plasmashell -n 50 --no-pager | grep -iE "glslang|shader|ERROR"`. If you see `'[]' : scalar integer expression required`, a custom Workshop shader is indexing an array with a `float` (accepted by HLSL on Windows, rejected by `glslang` on Linux unless cast with `int(...)`).
+- **NVIDIA GPUs (e.g. GTX 1660 SUPER 6 GB) — `VK_ERROR_DEVICE_LOST` / Plasma crashing**: heavy Vulkan **Scene** wallpapers (especially on older plugin versions like `v1.5-1`) can trigger `VK_ERROR_DEVICE_LOST` inside `plasmashell`. Update your system (`sudo pacman -Syu`) and use plugin **`v1.5.4+`** (which adds GPU device-loss recovery), lower FPS to **15–25 FPS + MSAA Off** in WallOff, or use **Video** wallpapers instead of heavy **Scene** wallpapers if instability persists.
 
 ---
 
@@ -178,7 +179,8 @@ Only verified reports are listed below. Tested a different distro or GPU (especi
 | Distro | Desktop / Session | GPU | Status | Notes |
 |---|---|---|---|---|
 | **CachyOS / Arch Linux** | KDE Plasma 6 (Wayland) | AMD Radeon RX 7600 (8 GB) | ✅ Verified | Full support (native plugin, Game Mode, Auto Game Mode, live VRAM) |
-| Other distros / NVIDIA / Intel | KDE Plasma 6 | NVIDIA / Intel | 🧪 Community reports welcome | `nvidia-smi` VRAM fallback included; plugin package install uses `pacman` on Arch-based distros |
+| **Arch Linux** | KDE Plasma 6 (Wayland) | NVIDIA GTX 1660 SUPER (6 GB) | ⚠️ Partial (needs `v1.5.4+`) | Heavy Scene wallpapers on `v1.5-1` can trigger `VK_ERROR_DEVICE_LOST`; use `v1.5.4+`, 15–25 FPS + MSAA Off, or Video wallpapers |
+| Other distros / Intel | KDE Plasma 6 | NVIDIA / Intel | 🧪 Community reports welcome | `nvidia-smi` VRAM fallback included; plugin package install uses `pacman` on Arch-based distros |
 
 ---
 
