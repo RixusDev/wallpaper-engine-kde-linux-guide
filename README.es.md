@@ -1,4 +1,4 @@
-# Wallpaper Engine en Linux (KDE Plasma 6) — Guía de Optimización y Modo Juego
+# WallOff — Optimizador de Wallpaper Engine y Modo Juego para KDE Plasma 6
 
 🇺🇸 **[English version (README.md)](README.md)** · 🇧🇷 **[Versión en Portugués (README.pt-BR.md)](README.pt-BR.md)**
 
@@ -18,16 +18,16 @@
 
 ---
 
-## Aplicación de Escritorio (Recomendado)
+## WallOff — Aplicación de Escritorio (Recomendado)
 
-**Wallpaper Engine KDE Helper** (`app/`) es una app nativa ligera para Linux en **Tauri v2**, organizada en **4 pestañas claras** (**Inicio**, **Gamer**, **Actualizaciones**, **Mantenimiento**) y traducida a **Español, Portugués e Inglés**:
+**WallOff** (anteriormente *Wallpaper Engine KDE Helper*, `app/`) es una app nativa ligera para Linux en **Tauri v2**, organizada en **4 pestañas claras** (**Inicio**, **Gamer**, **Actualizaciones**, **Mantenimiento**) y traducida a **Español, Portugués e Inglés**:
 
 - **Inicio**: estado en una frase, monitor de GPU/VRAM en vivo (AMD sysfs + fallback NVIDIA `nvidia-smi`), botón grande de Modo Jogo y última economía medida.
 - **Gamer**: **Modo Juego Automático** (`we-kde-autogame.service`, con retraso configurable y lista de excepciones), **Modo Juego Manual**, **Modo Batería**, **Pausa Global**, **Perfil FPS/MSAA** y **Prueba visual de ahorro de VRAM** con barras antes/después y botón *Copiar resultado*.
 - **Actualizaciones**: badge con número de actualizaciones pendientes, aviso de compatibilidad de `kconfig`/KDE Frameworks antes de actualizar el plugin, y botón **Actualizar Todo (Orden Seguro)**.
 - **Mantenimiento**: Fix `LC_NUMERIC=C`, grabador de atajo global, **Minimizar a la bandeja al cerrar** (opcional, desactivado por defecto = 0 MB RAM al cerrar), limpieza de caché, registro del servicio automático, botón **Copiar Diagnóstico** y **Desinstalación segura** organizada (tus fondos de Steam nunca se borran).
 
-#### Capturas de pantalla (datos de ejemplo — v1.4.0)
+#### Capturas de pantalla (datos de ejemplo — v1.4.1)
 
 | Pestaña Inicio | Pestaña Gamer y Prueba de VRAM |
 | :---: | :---: |

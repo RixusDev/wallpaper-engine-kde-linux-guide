@@ -1,4 +1,4 @@
-# Wallpaper Engine on Linux (KDE Plasma 6) — Optimization Guide & Game Mode
+# WallOff — Wallpaper Engine Optimizer & Game Mode for KDE Plasma 6
 
 🇧🇷 **[Versão em Português (README.pt-BR.md)](README.pt-BR.md)** · 🇪🇸 **[Versión en Español (README.es.md)](README.es.md)**
 
@@ -20,9 +20,9 @@
 
 ---
 
-## Desktop App (Recommended)
+## WallOff — Desktop App (Recommended)
 
-This repository includes **Wallpaper Engine KDE Helper** (`app/`), a lightweight native Linux desktop app built with **Tauri v2 (Rust + HTML/CSS/JS)** organized into **4 clean tabs** (**Home**, **Gamer**, **Updates**, **Maintenance**) in **English, Portuguese, and Spanish**:
+This repository includes **WallOff** (formerly *Wallpaper Engine KDE Helper*, `app/`), a lightweight native Linux desktop app built with **Tauri v2 (Rust + HTML/CSS/JS)** organized into **4 clean tabs** (**Home**, **Gamer**, **Updates**, **Maintenance**) in **English, Portuguese, and Spanish**:
 
 - **Home tab**: one-sentence status summary, live **GPU / VRAM Monitor** (AMD sysfs + NVIDIA `nvidia-smi`), 1-click **Game Mode** hero button, last measured VRAM savings, and guided onboarding if anything is missing.
 - **Gamer tab**:
@@ -32,7 +32,7 @@ This repository includes **Wallpaper Engine KDE Helper** (`app/`), a lightweight
 - **Updates tab**: numeric tab badge when updates are pending, `kconfig` / KDE Frameworks compatibility warning before updating the plugin, and **Update All (Safe Order)**.
 - **Maintenance tab**: `LC_NUMERIC=C` fix, custom global Game Mode shortcut recorder, optional **Minimize to System Tray on Close** (OFF by default = 0 MB RAM when closed), shader cache cleanup, quick tips, collapsible Activity Log + **Auto Service Logs** + **Copy Diagnostics**, and organized **Safe Uninstall** (Steam wallpapers are never touched). See [CHANGELOG.md](CHANGELOG.md).
 
-#### Screenshots (sample data — v1.4.0)
+#### Screenshots (sample data — v1.4.1)
 
 | Home Tab | Gamer Tab & VRAM Benchmark |
 | :---: | :---: |

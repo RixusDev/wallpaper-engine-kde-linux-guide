@@ -186,7 +186,7 @@ fn main() {
 
             let mut tray = TrayIconBuilder::new()
                 .menu(&menu)
-                .tooltip("Wallpaper Engine KDE Helper")
+                .tooltip("WallOff")
                 .on_menu_event(|app, event| match event.id().as_ref() {
                     "show" => {
                         if let Some(win) = app.get_webview_window("main") {

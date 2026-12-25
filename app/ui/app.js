@@ -78,7 +78,7 @@ const I18N = {
     act_plugin_desc: "Pacote oficial do CaptSilver com limpeza de cópias antigas.",
     btn_install_plugin: "Instalar",
     btn_update_plugin: "Atualizar",
-    act_app_title: "Aplicativo (Wallpaper Engine KDE Helper)",
+    act_app_title: "Aplicativo (WallOff)",
     act_app_desc: "Baixa a última versão com verificação SHA-256 obrigatória.",
     btn_update_app: "Atualizar App",
     app_uptodate_btn: "Atualizado ✓",
@@ -137,7 +137,7 @@ const I18N = {
     btn_uninstall_all: "Desinstalar Tudo",
     footer_ai: "MIT • RixusDev • Feito com assistência de IA",
     modal_title: "Confirmar Desinstalação Segura",
-    modal_body: "Isso vai remover o Wallpaper Engine KDE Helper (binário, ícone e atalho), o Modo Jogo, o fix LC_NUMERIC=C, o cache de shaders e a cópia local do repositório. Seus wallpapers do Steam NÃO serão apagados.",
+    modal_body: "Isso vai remover o WallOff (binário, ícone e atalho), o Modo Jogo, o fix LC_NUMERIC=C, o cache de shaders e a cópia local do repositório. Seus wallpapers do Steam NÃO serão apagados.",
     btn_cancel: "Cancelar",
     btn_confirm_uninstall: "Sim, desinstalar tudo",
     not_installed: "Não instalado",
@@ -221,7 +221,7 @@ const I18N = {
     act_plugin_desc: "Official CaptSilver package with stale local copy cleanup.",
     btn_install_plugin: "Install",
     btn_update_plugin: "Update",
-    act_app_title: "Application (Wallpaper Engine KDE Helper)",
+    act_app_title: "Application (WallOff)",
     act_app_desc: "Downloads the latest release with mandatory SHA-256 verification.",
     btn_update_app: "Update App",
     app_uptodate_btn: "Up to date ✓",
@@ -280,7 +280,7 @@ const I18N = {
     btn_uninstall_all: "Uninstall All",
     footer_ai: "MIT • RixusDev • Built with AI assistance",
     modal_title: "Confirm Safe Uninstall",
-    modal_body: "This will remove Wallpaper Engine KDE Helper (binary, icon, shortcut), Game Mode, LC_NUMERIC=C fix, shader cache, and the local repo clone. Your Steam wallpapers will NOT be deleted.",
+    modal_body: "This will remove WallOff (binary, icon, shortcut), Game Mode, LC_NUMERIC=C fix, shader cache, and the local repo clone. Your Steam wallpapers will NOT be deleted.",
     btn_cancel: "Cancel",
     btn_confirm_uninstall: "Yes, uninstall all",
     not_installed: "Not installed",
@@ -364,7 +364,7 @@ const I18N = {
     act_plugin_desc: "Paquete oficial de CaptSilver con limpieza de copias antiguas.",
     btn_install_plugin: "Instalar",
     btn_update_plugin: "Actualizar",
-    act_app_title: "Aplicación (Wallpaper Engine KDE Helper)",
+    act_app_title: "Aplicación (WallOff)",
     act_app_desc: "Descarga la última versión con verificación SHA-256 obligatoria.",
     btn_update_app: "Actualizar App",
     app_uptodate_btn: "Actualizado ✓",
@@ -423,7 +423,7 @@ const I18N = {
     btn_uninstall_all: "Desinstalar Todo",
     footer_ai: "MIT • RixusDev • Creado con asistencia de IA",
     modal_title: "Confirmar Desinstalación Segura",
-    modal_body: "Esto eliminará Wallpaper Engine KDE Helper (binario, icono y acceso directo), Modo Juego, fix LC_NUMERIC=C, caché de shaders y la copia local del repositorio. Tus fondos de Steam NO se borrarán.",
+    modal_body: "Esto eliminará WallOff (binario, icono y acceso directo), Modo Juego, fix LC_NUMERIC=C, caché de shaders y la copia local del repositorio. Tus fondos de Steam NO se borrarán.",
     btn_cancel: "Cancelar",
     btn_confirm_uninstall: "Sí, desinstalar todo",
     not_installed: "No instalado",
@@ -1110,7 +1110,7 @@ document.getElementById("btn-copy-bench").addEventListener("click", async () => 
   const totalGb = lastBench.total_mb ? ` (${(lastBench.total_mb / 1024).toFixed(0)} GB)` : "";
   const pctTxt = lastBench.pct_of_total_gpu !== null ? ` (${lastBench.pct_of_total_gpu}% of total VRAM)` : "";
   const text =
-    `Wallpaper Engine KDE Helper — VRAM Savings Benchmark (median of 3 readings)\n` +
+    `WallOff — VRAM Savings Benchmark (median of 3 readings)\n` +
     `- GPU: ${gpuTxt}${totalGb}\n` +
     `- With Wallpaper Engine: ${lastBench.before_mb} MB\n` +
     `- In Game Mode: ${lastBench.after_mb} MB\n` +

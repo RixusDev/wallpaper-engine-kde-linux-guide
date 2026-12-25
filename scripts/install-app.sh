@@ -10,7 +10,7 @@ ICON_URL="https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux-
 
 mkdir -p "$BIN_DIR" "$ICON_DIR" "$PIX_DIR" "$APP_DIR"
 
-echo "Baixando última versão do Wallpaper Engine KDE Helper..."
+echo "Baixando última versão do WallOff..."
 EFFECTIVE_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$LATEST_URL" 2>/dev/null || true)
 TAG="${EFFECTIVE_URL##*/releases/tag/}"
 DL_URL=""
@@ -78,14 +78,14 @@ fi
 cat > "${APP_DIR}/we-kde-helper.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Wallpaper Engine KDE Helper
-GenericName=Wallpaper Engine KDE Manager
-Comment=Install, optimize, and update Wallpaper Engine on KDE Plasma 6
+Name=WallOff
+GenericName=Wallpaper Engine KDE Optimizer
+Comment=Optimizer and Game Mode for Wallpaper Engine on KDE Plasma 6
 Exec="${BIN_DIR}/we-kde-helper"
 Icon=${ICON_DIR}/we-kde-helper.png
 Terminal=false
 Categories=Utility;Settings;System;
-Keywords=wallpaper;kde;plasma;vram;game mode;
+Keywords=walloff;wallpaper;kde;plasma;vram;game mode;
 StartupWMClass=we-kde-helper
 EOF
 
@@ -104,4 +104,4 @@ if command -v ldconfig >/dev/null 2>&1; then
     fi
 fi
 
-echo "Instalado! Procure por 'Wallpaper Engine KDE Helper' no menu de aplicativos."
+echo "Instalado! Procure por 'WallOff' no menu de aplicativos."

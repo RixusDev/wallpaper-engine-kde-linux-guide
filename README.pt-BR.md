@@ -1,4 +1,4 @@
-# Wallpaper Engine no Linux (KDE Plasma 6) — Guia de Otimização & Modo Jogo
+# WallOff — Otimizador de Wallpaper Engine e Modo Jogo para KDE Plasma 6
 
 🇺🇸 **[English version (README.md)](README.md)** · 🇪🇸 **[Versión en Español (README.es.md)](README.es.md)**
 
@@ -20,9 +20,9 @@
 
 ---
 
-## Aplicativo Desktop (Recomendado)
+## WallOff — Aplicativo Desktop (Recomendado)
 
-Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicativo nativo leve para Linux feito em **Tauri v2 (Rust + HTML/CSS/JS)**, organizado em **4 abas claras** (**Início**, **Gamer**, **Atualizações**, **Manutenção**) em **Português, Inglês e Espanhol**:
+Este repositório inclui o **WallOff** (anteriormente *Wallpaper Engine KDE Helper*, `app/`), um aplicativo nativo leve para Linux feito em **Tauri v2 (Rust + HTML/CSS/JS)**, organizado em **4 abas claras** (**Início**, **Gamer**, **Atualizações**, **Manutenção**) em **Português, Inglês e Espanhol**:
 
 - **Aba Início:** resumo em 1 frase (*"Tudo certo"*), **Monitor de GPU / VRAM** ao vivo (AMD sysfs + fallback NVIDIA `nvidia-smi`), botão grande do **Modo Jogo**, última economia medida e primeiros passos guiados se faltar algo.
 - **Aba Gamer:**
@@ -32,7 +32,7 @@ Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicati
 - **Aba Atualizações:** badge numérico quando houver novidade, aviso de compatibilidade do `kconfig`/KDE Frameworks antes de atualizar o plugin e botão **Atualizar Tudo (Ordem Segura)**.
 - **Aba Manutenção:** Fix `LC_NUMERIC=C`, gravador de atalho global, **Manter na Bandeja ao Fechar** (opcional, desligado por padrão = 0 MB RAM ao fechar), limpeza de cache, dicas rápidas, Log recolhido + **Log do Automático** + **Copiar Diagnóstico** e **Desinstalação segura** em 3 grupos (seus wallpapers do Steam nunca são apagados). Veja o [CHANGELOG.md](CHANGELOG.md).
 
-#### Capturas de tela (dados de exemplo — v1.4.0)
+#### Capturas de tela (dados de exemplo — v1.4.1)
 
 | Aba Início | Aba Gamer & Teste de VRAM |
 | :---: | :---: |

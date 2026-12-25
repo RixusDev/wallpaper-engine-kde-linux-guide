@@ -13,7 +13,10 @@ fn needs_desktop_rewrite(desktop_path: &Path, expected_exec: &str) -> bool {
         return true;
     };
     let val = exec_line.trim_start_matches("Exec=").trim();
-    // Rewrite if unquoted, or if the referenced binary no longer exists
+    // Rewrite if unquoted, old app name, or if the referenced binary no longer exists
+    if !content.contains("Name=WallOff") {
+        return true;
+    }
     if !val.starts_with('"') || !val.ends_with('"') {
         return true;
     }
@@ -53,14 +56,14 @@ pub fn ensure_desktop_shortcut() {
     let desktop_content = format!(
         "[Desktop Entry]\n\
          Type=Application\n\
-         Name=Wallpaper Engine KDE Helper\n\
-         GenericName=Wallpaper Engine KDE Manager\n\
-         Comment=Install, optimize, and update Wallpaper Engine on KDE Plasma 6\n\
+         Name=WallOff\n\
+         GenericName=Wallpaper Engine KDE Optimizer\n\
+         Comment=Optimizer and Game Mode for Wallpaper Engine on KDE Plasma 6\n\
          Exec=\"{}\"\n\
          Icon={}\n\
          Terminal=false\n\
          Categories=Utility;Settings;System;\n\
-         Keywords=wallpaper;kde;plasma;vram;game mode;\n\
+         Keywords=walloff;wallpaper;kde;plasma;vram;game mode;\n\
          StartupWMClass=we-kde-helper\n",
         exec_path,
         icon_path.to_string_lossy()

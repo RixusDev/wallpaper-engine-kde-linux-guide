@@ -444,7 +444,7 @@ pub fn generate_diagnostics_sync() -> String {
     };
 
     format!(
-        "### Wallpaper Engine KDE Helper — Diagnostics\n\
+        "### WallOff — Diagnostics\n\
          - **App Version:** v{}\n\
          - **Distro:** {}\n\
          - **Kernel:** {}\n\

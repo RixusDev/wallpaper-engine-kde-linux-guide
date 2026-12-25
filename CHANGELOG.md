@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to **Wallpaper Engine KDE Helper** and the accompanying scripts are documented here.
+All notable changes to **WallOff** (formerly *Wallpaper Engine KDE Helper*) and the accompanying scripts are documented here.
+
+## [1.4.1] - 2026-12-25
+
+### Changed
+- **Rebranded to WallOff**: updated app title, window title, KDE menu `.desktop` entry (auto-migrates existing shortcuts on launch), System Tray tooltip, Diagnostics header, VRAM Benchmark copy output, installer messages, and all 3 READMEs (`EN`, `PT-BR`, `ES`).
+- **Seamless backward compatibility**: kept the native binary filename (`we-kde-helper`) and GitHub repository path unchanged so existing `v1.4.0` users can upgrade smoothly via the built-in updater.
 
 ## [1.4.0] - 2026-12-25
 
