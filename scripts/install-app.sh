@@ -92,4 +92,16 @@ EOF
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APP_DIR" || true
 command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
 
+# Verifica biblioteca opcional do ícone da bandeja (System Tray)
+if command -v ldconfig >/dev/null 2>&1; then
+    if ! ldconfig -p 2>/dev/null | grep -Eq 'lib(ayatana-)?appindicator3\.so'; then
+        echo ""
+        echo "Aviso: biblioteca 'libayatana-appindicator' não encontrada."
+        echo "O aplicativo funciona normalmente sem ela, mas para exibir o ícone na bandeja instale:"
+        echo "  Arch / CachyOS: sudo pacman -S libayatana-appindicator"
+        echo "  Debian / Ubuntu: sudo apt install libayatana-appindicator3-1"
+        echo "  (Ou use o .AppImage das Releases, que já embute as bibliotecas.)"
+    fi
+fi
+
 echo "Instalado! Procure por 'Wallpaper Engine KDE Helper' no menu de aplicativos."

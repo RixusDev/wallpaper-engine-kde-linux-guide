@@ -40,6 +40,12 @@ curl -fsSL https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux
 ```
 O descarga el **`.AppImage`** / binario `we-kde-helper` directamente en **[GitHub Releases](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)**. Historial completo en [CHANGELOG.md](CHANGELOG.md).
 
+> **Dependencias del binario nativo:** En Arch / CachyOS, el binario nativo requiere `webkit2gtk-4.1` y (opcionalmente, para el icono en la bandeja) `libayatana-appindicator`:
+> ```bash
+> sudo pacman -S --needed webkit2gtk-4.1 libayatana-appindicator
+> ```
+> ¿Prefieres no instalar dependencias extra? Usa el **`.AppImage`** de Releases.
+
 ---
 
 ## Opciones de lanzamiento de Steam (Alternativa al Modo Automático)

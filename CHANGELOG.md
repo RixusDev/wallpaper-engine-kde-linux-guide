@@ -2,6 +2,13 @@
 
 All notable changes to **Wallpaper Engine KDE Helper** and the accompanying scripts are documented here.
 
+## [1.3.1] - 2026-12-25
+
+### Fixed
+- **Graceful System Tray fallback**: the app now starts cleanly even if `libayatana-appindicator` / `libappindicator3` is not installed on the system (disabling only the tray icon instead of failing to launch).
+- **Installer dependency check**: `scripts/install-app.sh` now detects missing `libayatana-appindicator` and prints the exact install command for Arch/CachyOS and Debian/Ubuntu.
+- **Documented native binary runtime dependencies**: added `webkit2gtk-4.1` and `libayatana-appindicator` notes to `README.md`, `README.pt-BR.md`, and `README.es.md`.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added

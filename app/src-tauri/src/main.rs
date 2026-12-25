@@ -221,7 +221,12 @@ fn main() {
             if let Some(icon) = app.default_window_icon() {
                 tray = tray.icon(icon.clone());
             }
-            let _ = tray.build(app)?;
+            if let Err(e) = tray.build(app) {
+                eprintln!(
+                    "System tray icon unavailable (optional — install libayatana-appindicator): {}",
+                    e
+                );
+            }
             Ok(())
         })
         .on_window_event(|window, event| {

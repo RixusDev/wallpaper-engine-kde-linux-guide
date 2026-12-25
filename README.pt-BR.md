@@ -45,6 +45,12 @@ curl -fsSL https://raw.githubusercontent.com/RixusDev/wallpaper-engine-kde-linux
 ```
 Ou baixe o **`.AppImage`** / binário `we-kde-helper` direto na aba **[Releases do GitHub](https://github.com/RixusDev/wallpaper-engine-kde-linux-guide/releases)** (na primeira abertura, o próprio aplicativo cria automaticamente o ícone e o atalho no menu do KDE; auto-update para AppImage também é suportado).
 
+> **Dependências do binário nativo:** No Arch / CachyOS, o binário nativo usa `webkit2gtk-4.1` e (opcionalmente, para o ícone na bandeja) `libayatana-appindicator`:
+> ```bash
+> sudo pacman -S --needed webkit2gtk-4.1 libayatana-appindicator
+> ```
+> Prefere não instalar dependências extras? Use o **`.AppImage`** das Releases.
+
 > **Compatibilidade e desinstalação segura:** Testado em **CachyOS / Arch Linux** (KDE Plasma 6 / Wayland). Você pode desinstalar cada item opcional separadamente ou usar o botão **Desinstalar Tudo (Seguro)** dentro do próprio app para remover binário, atalho, ícone, serviço de Modo Jogo Automático, Modo Jogo, `LC_NUMERIC=C`, cache de shaders e o clone local — seus wallpapers do Steam nunca são apagados.
 
 ---
