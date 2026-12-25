@@ -6,11 +6,33 @@ WE_PLUGIN="com.github.captsilver.wallpaperEngineKde"
 IMG_PLUGIN="org.kde.image"
 STATE_DIR="${XDG_STATE_HOME:-${HOME}/.local/state}/we-kde-helper"
 STATE_FILE="${STATE_DIR}/game-mode-state.txt"
+VRAM_FILE="${STATE_DIR}/last-vram-saved.txt"
 
 if ! command -v qdbus6 >/dev/null 2>&1; then
     echo "Erro: qdbus6 não encontrado." >&2
     exit 1
 fi
+
+read_vram_mb() {
+    local f val
+    for f in /sys/class/drm/card*/device/mem_info_vram_used; do
+        if [ -r "$f" ]; then
+            val=$(cat "$f" 2>/dev/null || true)
+            if [[ "$val" =~ ^[0-9]+$ ]]; then
+                echo $((val / 1024 / 1024))
+                return 0
+            fi
+        fi
+    done
+    if command -v nvidia-smi >/dev/null 2>&1; then
+        val=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -n 1 | tr -d '[:space:]' || true)
+        if [[ "$val" =~ ^[0-9]+$ ]]; then
+            echo "$val"
+            return 0
+        fi
+    fi
+    return 1
+}
 
 # Lê os plugins atuais de cada desktop (id=plugin) e valida se o plasmashell respondeu
 DESKTOP_PLUGINS=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
@@ -39,14 +61,12 @@ fi
 
 case "$MODE" in
     on)
-        # Já está em modo jogo (nenhum monitor usando Wallpaper Engine)
         if [ "$HAS_WE" -eq 0 ]; then
             exit 0
         fi
         ACTION="enable"
         ;;
     off)
-        # Já está com Wallpaper Engine ativo
         if [ "$HAS_WE" -eq 1 ]; then
             exit 0
         fi
@@ -66,7 +86,7 @@ case "$MODE" in
 esac
 
 if [ "$ACTION" = "enable" ]; then
-    # Salva o plugin exato de cada monitor antes de trocar para imagem estática
+    VRAM_BEFORE=$(read_vram_mb || true)
     mkdir -p "$STATE_DIR"
     printf '%s\n' "$DESKTOP_PLUGINS" > "$STATE_FILE"
 
@@ -83,11 +103,24 @@ print('OK');
         exit 1
     fi
 
+    # Mede VRAM liberada em segundo plano (~1.5s depois) sem atrasar a resposta do atalho
+    if [[ "$VRAM_BEFORE" =~ ^[0-9]+$ ]]; then
+        (
+            sleep 1.5
+            VRAM_AFTER=$(read_vram_mb || true)
+            if [[ "$VRAM_AFTER" =~ ^[0-9]+$ ]] && [ "$VRAM_BEFORE" -gt "$VRAM_AFTER" ]; then
+                SAVED=$((VRAM_BEFORE - VRAM_AFTER))
+                if [ "$SAVED" -ge 10 ]; then
+                    printf '%s|%s\n' "$SAVED" "$(date '+%Y-%m-%d %H:%M')" > "$VRAM_FILE"
+                fi
+            fi
+        ) >/dev/null 2>&1 &
+    fi
+
     TITLE="Modo Jogo: ATIVADO"
     BODY="Wallpapers alterados para imagem estática (VRAM liberada)."
     ICON="input-gaming"
 else
-    # Restaura exatamente o plugin salvo de cada monitor (ou fallback para WE se não houver estado salvo)
     RESTORE_MAP=""
     if [ -f "$STATE_FILE" ]; then
         while IFS='=' read -r d_id d_plugin; do

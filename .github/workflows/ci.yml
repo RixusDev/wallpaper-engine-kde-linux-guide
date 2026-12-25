@@ -22,6 +22,28 @@ jobs:
           echo "Cargo.toml: ${CARGO_VER} | tauri.conf.json: ${TAURI_VER}"
           test "$CARGO_VER" = "$TAURI_VER"
 
+      - name: Check i18n key parity (PT / EN / ES)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const src = fs.readFileSync("app/ui/app.js", "utf8");
+            const match = src.match(/const I18N = (\{[\s\S]*?\n\});/);
+            if (!match) { console.error("I18N object not found"); process.exit(1); }
+            const I18N = eval("(" + match[1] + ")");
+            const langs = ["pt", "en", "es"];
+            const base = Object.keys(I18N.pt).sort();
+            for (const l of langs.slice(1)) {
+              const keys = Object.keys(I18N[l] || {}).sort();
+              const missing = base.filter(k => !keys.includes(k));
+              const extra = keys.filter(k => !base.includes(k));
+              if (missing.length || extra.length) {
+                console.error(`i18n mismatch in ${l}:`, { missing, extra });
+                process.exit(1);
+              }
+            }
+            console.log(`i18n parity OK (${base.length} keys across PT/EN/ES)`);
+          '
+
       - name: ShellCheck on Bash scripts
         run: shellcheck -S warning scripts/*.sh
 

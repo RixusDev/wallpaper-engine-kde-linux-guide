@@ -293,6 +293,49 @@ pub fn qt_keycode_to_label(code: i32) -> Option<String> {
     Some(parts.join("+"))
 }
 
+pub fn clamp_restore_delay(sec: u32) -> u32 {
+    sec.min(120)
+}
+
+pub fn parse_ignore_list(raw: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for line in raw.lines() {
+        let clean = line.split('#').next().unwrap_or("").trim();
+        if !clean.is_empty() && !out.iter().any(|x: &String| x.eq_ignore_ascii_case(clean)) {
+            out.push(clean.to_string());
+        }
+    }
+    out
+}
+
+pub fn parse_vram_saved_record(raw: &str) -> (Option<u64>, Option<String>) {
+    let line = raw.lines().next().unwrap_or("").trim();
+    if line.is_empty() {
+        return (None, None);
+    }
+    let mut parts = line.splitn(2, '|');
+    let mb = parts.next().and_then(|s| s.trim().parse::<u64>().ok());
+    let ts = parts
+        .next()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    (mb, ts)
+}
+
+pub fn median_u64(values: &[u64]) -> Option<u64> {
+    if values.is_empty() {
+        return None;
+    }
+    let mut sorted = values.to_vec();
+    sorted.sort_unstable();
+    let mid = sorted.len() / 2;
+    if sorted.len() % 2 == 1 {
+        Some(sorted[mid])
+    } else {
+        Some((sorted[mid - 1] + sorted[mid]) / 2)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -348,5 +391,24 @@ mod tests {
         assert_eq!(def, vec![100_663_330, 67_108_898, 100_663_335]);
 
         assert!(shortcut_to_qt_keycodes("G").is_err());
+    }
+
+    #[test]
+    fn test_gamer_helpers() {
+        assert_eq!(clamp_restore_delay(5), 5);
+        assert_eq!(clamp_restore_delay(999), 120);
+
+        let list = parse_ignore_list("# comment\n  Launcher  \n123456\nlauncher\n\n");
+        assert_eq!(list, vec!["Launcher".to_string(), "123456".to_string()]);
+
+        assert_eq!(
+            parse_vram_saved_record("482|2026-12-25 13:05\n"),
+            (Some(482), Some("2026-12-25 13:05".to_string()))
+        );
+        assert_eq!(parse_vram_saved_record(""), (None, None));
+
+        assert_eq!(median_u64(&[1600, 1520, 1540]), Some(1540));
+        assert_eq!(median_u64(&[1000, 1100, 1200, 1300]), Some(1150));
+        assert_eq!(median_u64(&[]), None);
     }
 }

@@ -127,6 +127,14 @@ pub fn uninstall_all_safe_sync() -> ActionResult {
             let _ = fs::remove_file(&p);
         }
     }
+    for d in [
+        home.join(".config/we-kde-helper"),
+        home.join(".local/state/we-kde-helper"),
+    ] {
+        if d.exists() {
+            let _ = fs::remove_dir_all(&d);
+        }
+    }
     let _ = run_cmd("systemctl", &["--user", "daemon-reload"]);
     logs.push("[Auto Game Mode] Service stopped and removed.".to_string());
 

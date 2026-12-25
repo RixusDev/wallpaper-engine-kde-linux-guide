@@ -1,201 +1,558 @@
 const invoke = window.__TAURI__.core.invoke;
 
 const REPO_URL = "https://github.com/RixusDev/wallpaper-engine-kde-linux-guide";
-const AUTO_CHECK_MS = 15 * 60 * 1000; // 15 minutes
+const AUTO_CHECK_MS = 15 * 60 * 1000;
 
 const I18N = {
   pt: {
-    lang_current: "🇧🇷 Português",
-    lang_switch_label: "Trocar",
-    lang_switch_to: "🇺🇸 English",
-    subtitle: "Instalador, otimizador e atualizador para KDE Plasma 6",
-    check_updates: "Verificar atualizações",
-    card_app: "Versão do App",
-    card_plugin: "Plugin KDE",
-    card_repo: "Repositório Local",
+    subtitle: "Otimizador e Modo Jogo para KDE Plasma 6",
+    check_updates: "Verificar",
+    tab_home: "Início",
+    tab_gamer: "Gamer",
+    tab_updates: "Atualizações",
+    tab_maintenance: "Manutenção",
+    hero_ok_title: "Tudo certo",
+    hero_ok_sub: "Plugin KDE ativo e pronto para jogar.",
+    hero_setup_title: "Configuração pendente",
+    hero_setup_sub: "Siga os passos abaixo para ativar tudo.",
+    hero_gm_on_title: "Modo Jogo ativo",
+    hero_gm_on_sub: "Wallpapers em imagem estática (VRAM liberada).",
+    recovery_title: "Modo Jogo ficou ativo de uma sessão anterior",
+    recovery_desc: "Nenhum jogo foi detectado rodando agora.",
+    btn_restore_gm: "Restaurar Wallpapers",
+    home_updates_avail: "Há atualizações disponíveis",
+    btn_view_updates: "Ver atualizações",
+    onboarding_title: "Primeiros passos",
+    onboarding_step1: "Instale o Plugin KDE na aba Atualizações.",
+    onboarding_step2: "Instale o atalho do Modo Jogo na aba Manutenção.",
+    btn_go: "Ir",
     card_vram_panel: "Monitor de GPU / VRAM",
-    checking: "Verificando...",
-    multi_update_title: "Múltiplas atualizações disponíveis!",
-    btn_update_all: "Atualizar Tudo (Ordem Segura)",
-    repo_update_title: "Atualização disponível no repositório Git!",
-    app_update_title: "Nova versão do aplicativo disponível!",
-    btn_download_repo: "Baixar Repositório",
-    btn_update_repo: "Atualizar Repositório",
-    btn_update_app: "Atualizar Aplicativo",
-    btn_install_plugin: "Instalar Plugin",
-    btn_update_plugin: "Atualizar Plugin",
-    sec_updates: "Atualizações",
-    sec_toggles: "Controles (Ativar / Desativar)",
-    sec_optional: "Recursos Opcionais e Manutenção",
-    sec_uninstall: "Desinstalação",
-    uninstall_safe_hint: "Wallpapers do Steam nunca são apagados",
-    act_repo_title: "Repositório Local (Guia + Scripts)",
-    act_repo_desc: "Clona ou sincroniza os scripts em ~/.local/share/wallpaper-engine-kde-linux-guide.",
-    act_plugin_title: "Plugin KDE (Arch/CachyOS)",
-    act_plugin_desc: "Baixa o pacote mais recente do CaptSilver, remove cópias antigas em ~/.local e reinicia o Plasma.",
-    act_app_title: "Aplicativo (Wallpaper Engine KDE Helper)",
-    act_app_desc: "Baixa a última versão compilada do GitHub Releases com verificação SHA-256.",
-    act_auto_gm_title: "Modo Jogo Automático (Ao abrir jogos)",
-    act_auto_gm_desc: "Detecta jogos (Steam, Proton, Lutris, Heroic, Gamescope) em segundo plano e ativa/desativa o Modo Jogo sozinho. Bloqueia o controle manual enquanto ligado.",
+    home_gm_title: "Modo Jogo",
+    home_gm_desc: "Descarrega o Wallpaper Engine para devolver VRAM antes de jogar.",
     gm_locked_badge: "🔒 Controlado pelo Modo Automático",
-    act_gm_toggle_title: "Modo Jogo (Liberar VRAM Agora)",
-    act_gm_toggle_desc: "Alterna instantaneamente entre Wallpaper Engine e sua imagem estática sem reiniciar o Plasma.",
-    act_gp_title: "Pausa Global em Tela Cheia (Multi-monitor)",
-    act_gp_desc: "Quando ligado, qualquer janela maximizada ou em tela cheia pausa os wallpapers de todos os monitores (recarrega o Plasma ao alterar).",
-    act_lc_title: "Fix LC_NUMERIC=C (Idiomas com vírgula decimal)",
-    act_lc_desc: "Corrige efeitos acelerados em sistemas em Português (pt_BR) e outros idiomas com vírgula decimal.",
+    btn_home_gm_on: "Ativar Modo Jogo",
+    btn_home_gm_off: "Desativar Modo Jogo",
+    btn_open_gamer: "Abrir aba Gamer →",
+    card_app: "Aplicativo",
+    card_plugin: "Plugin KDE",
+    card_repo: "Guia e scripts",
+    sec_gamer: "Controles Gamer",
+    act_auto_gm_title: "Modo Jogo Automático",
+    act_auto_gm_desc: "Liga ao abrir jogos (Steam, Proton, Lutris, Heroic, Gamescope) e restaura ao fechar.",
+    lbl_advanced: "Avançado (atraso e exceções)",
+    lbl_restore_delay: "Atraso para restaurar:",
+    lbl_exceptions: "Exceções (AppId ou processo):",
+    btn_save_autogame: "Salvar",
+    act_gm_toggle_title: "Modo Jogo Manual",
+    act_gm_toggle_desc: "Troca instantaneamente entre Wallpaper Engine e imagem estática.",
+    act_battery_title: "Modo Bateria (Notebooks)",
+    act_battery_desc: "Desliga os wallpapers animados fora da tomada e restaura ao conectar o carregador.",
+    act_gp_title: "Pausa Global em Tela Cheia",
+    act_gp_desc: "Pausa todos os monitores quando qualquer janela maximiza ou entra em tela cheia.",
+    tag_reloads_plasma: "Recarrega Plasma",
+    act_preset_title: "Perfil de Otimização (FPS & MSAA)",
+    act_preset_desc: "Em GPUs de 8 GB, 30 FPS + MSAA desligado reduz carga sem perder fluidez.",
+    lbl_msaa_off: "MSAA Desligado",
+    btn_apply_preset: "Aplicar",
+    act_bench_title: "Teste de Economia de VRAM",
+    act_bench_desc: "Mediana de 3 leituras antes e depois do Modo Jogo (~3s, restaura sozinho).",
+    btn_vram_bench: "Testar Economia",
+    btn_vram_bench_running: "Medindo (~3s)...",
+    btn_copy_bench: "Copiar resultado",
+    btn_bench_copied: "Copiado ✓",
+    bench_empty_msg: "Você ainda não mediu neste PC. Leva ~3 segundos e restaura seus wallpapers automaticamente.",
+    bench_context: "É o espaço de VRAM que volta para o jogo quando o Modo Jogo liga.",
+    bench_before: "Com Wallpaper Engine",
+    bench_after: "Em Modo Jogo",
+    bench_history_title: "Últimas medições",
+    sec_updates: "Atualizações",
+    btn_update_all: "Atualizar Tudo (Ordem Segura)",
+    kconfig_warn_title: "Aviso de compatibilidade do Plugin KDE",
+    kconfig_warn_desc: "Há atualização pendente do KDE Frameworks (kconfig). Rode 'sudo pacman -Syu' antes de atualizar o plugin.",
+    act_repo_title: "Guia e scripts",
+    act_repo_desc: "Scripts do Modo Jogo e documentação local.",
+    btn_download_repo: "Baixar",
+    btn_update_repo: "Atualizar",
+    act_plugin_title: "Plugin KDE (Arch/CachyOS)",
+    act_plugin_desc: "Pacote oficial do CaptSilver com limpeza de cópias antigas.",
+    btn_install_plugin: "Instalar",
+    btn_update_plugin: "Atualizar",
+    act_app_title: "Aplicativo (Wallpaper Engine KDE Helper)",
+    act_app_desc: "Baixa a última versão com verificação SHA-256 obrigatória.",
+    btn_update_app: "Atualizar App",
+    app_uptodate_btn: "Atualizado ✓",
+    sec_optional: "Configurações e Manutenção",
+    act_lc_title: "Fix LC_NUMERIC=C",
+    act_lc_desc: "Corrige chuva, fumaça e partículas aceleradas em idiomas com vírgula decimal (pt_BR, es, etc.).",
     btn_apply_fix: "Aplicar Fix",
+    lc_applied_btn: "Aplicado ✓",
     act_gm_install_title: "Atalho Global do Modo Jogo",
-    act_gm_install_desc: "Instala o script por monitor via qdbus6 e registra o atalho global no KDE Plasma 6.",
+    act_gm_install_desc: "Alterna o Modo Jogo pelo teclado sem abrir o aplicativo.",
     shortcut_current_lbl: "Atalho atual:",
     btn_change_shortcut: "Alterar Atalho",
     btn_recording_shortcut: "Pressione as teclas... (Esc cancela)",
     btn_reset_shortcut: "Padrão",
     btn_install_gm: "Instalar Atalho",
-    act_cache_title: "Limpar Cache de Shaders e Reiniciar Plasma",
-    act_cache_desc: "Limpa ~/.cache/wescene-renderer e reinicia o plasma-plasmashell.service.",
-    btn_clear_cache: "Limpar e Reiniciar",
-    btn_un_repo: "Remover Repositório Local",
-    btn_un_plugin: "Desinstalar Plugin KDE",
-    btn_un_lc: "Remover Fix LC_NUMERIC=C",
-    btn_un_gm: "Remover Atalho Modo Jogo",
-    act_uninstall_all_title: "Desinstalar Tudo (Seguro)",
-    act_uninstall_all_desc: "Remove este app, ícone, atalho do menu, Modo Jogo, fix LC_NUMERIC=C, cache e o repositório local.",
-    btn_uninstall_all: "Desinstalar Tudo",
-    log_title: "Log de Execução",
-    btn_copy_diag: "Copiar Diagnóstico",
-    btn_diag_copied: "Diagnóstico copiado ✓",
-    btn_clear_log: "Limpar",
-    vram_unsupported: "Monitor de VRAM disponível para AMD/NVIDIA",
-    footer_ai: "MIT • RixusDev • Feito com assistência de IA",
-    not_installed: "Não instalado",
-    not_cloned: "Não baixado",
-    up_to_date: "Atualizado",
-    update_avail: "Atualização disponível",
-    repo_uptodate_btn: "Baixado e atualizado ✓",
-    app_uptodate_btn: "Aplicativo atualizado ✓",
-    plugin_uptodate_btn: "Instalado e atualizado ✓",
-    lc_applied_btn: "Aplicado ✓",
     gm_installed_btn: "Instalado ✓",
+    act_tray_title: "Manter na Bandeja ao Fechar",
+    act_tray_desc: "Quando ligado, o app continua rodando em segundo plano na bandeja do KDE ao fechar a janela. Quando desligado, encerra completamente (0 MB RAM).",
+    act_cache_title: "Limpar Cache de Shaders",
+    act_cache_desc: "Limpa ~/.cache/wescene-renderer e reinicia o plasmashell.",
+    btn_clear_cache: "Limpar e Reiniciar",
+    sec_tips: "Recomendações e Dicas",
+    tips_badge: "Guia rápido",
+    tip1_title: "🎮 GPUs de 8 GB e jogos pesados",
+    tip1_desc: "Use 30 FPS + MSAA Desligado na aba Gamer e ative o Modo Jogo Automático para liberar VRAM ao abrir jogos.",
+    tip2_title: "🖥️ Setup com 2 monitores",
+    tip2_desc: "Ative a Pausa Global em Tela Cheia e evite duas cenas 4K pesadas ao mesmo tempo.",
+    tip3_title: "🌍 Efeitos acelerados (pt_BR)",
+    tip3_desc: "Se chuva, fumaça ou partículas ficarem rápidas demais, aplique o Fix LC_NUMERIC=C acima.",
+    tip4_title: "🚀 Opções de inicialização (Steam)",
+    tip4_desc: "Para ativar só em um jogo: ~/.local/bin/wallpaper-game-mode.sh on && %command%; ~/.local/bin/wallpaper-game-mode.sh off",
+    log_title: "Log de Execução e Diagnóstico",
+    btn_auto_logs: "Log do Automático",
+    btn_copy_diag: "Copiar Diagnóstico",
+    btn_diag_copied: "Copiado ✓",
+    btn_clear_log: "Limpar",
+    sec_uninstall: "Desinstalação",
+    uninstall_safe_hint: "Wallpapers do Steam nunca são apagados",
+    un_group_optional: "Itens opcionais",
+    un_group_core: "Plugin principal do sistema",
+    un_group_all: "Remoção completa do aplicativo",
+    tag_optional: "Opcional",
+    tag_core: "Principal",
+    btn_remove: "Remover",
+    un_repo_title: "Guia e scripts",
+    un_repo_desc: "Remove apenas a cópia local em ~/.local/share.",
+    un_lc_title: "Fix LC_NUMERIC=C",
+    un_lc_desc: "Remove a correção de vírgula decimal do plasmashell.",
+    un_gm_title: "Atalho Modo Jogo",
+    un_gm_desc: "Remove o script e o atalho global no KDE.",
+    un_plugin_title: "Plugin KDE (wallpaper-engine-kde-plugin)",
+    un_plugin_desc: "Desinstala o plugin via pacman. Seus wallpapers do Steam continuam intactos.",
+    btn_un_plugin: "Desinstalar Plugin",
+    act_uninstall_all_title: "Desinstalar Tudo (Seguro)",
+    act_uninstall_all_desc: "Remove este app, ícone, atalho, Modo Jogo (manual e automático), fix LC_NUMERIC=C, cache e cópia local.",
+    btn_uninstall_all: "Desinstalar Tudo",
+    footer_ai: "MIT • RixusDev • Feito com assistência de IA",
     modal_title: "Confirmar Desinstalação Segura",
     modal_body: "Isso vai remover o Wallpaper Engine KDE Helper (binário, ícone e atalho), o Modo Jogo, o fix LC_NUMERIC=C, o cache de shaders e a cópia local do repositório. Seus wallpapers do Steam NÃO serão apagados.",
     btn_cancel: "Cancelar",
     btn_confirm_uninstall: "Sim, desinstalar tudo",
+    not_installed: "Não instalado",
+    not_cloned: "Não baixado",
+    up_to_date: "Atualizado",
+    update_avail: "Disponível",
+    vram_unsupported: "Monitor de VRAM disponível para AMD/NVIDIA",
     last_check_prefix: "Última verificação",
   },
   en: {
-    lang_current: "🇺🇸 English",
-    lang_switch_label: "Switch",
-    lang_switch_to: "🇧🇷 Português",
-    subtitle: "Installer, optimizer, and updater for KDE Plasma 6",
-    check_updates: "Check updates",
-    card_app: "App Version",
-    card_plugin: "KDE Plugin",
-    card_repo: "Local Repository",
+    subtitle: "Optimizer & Game Mode for KDE Plasma 6",
+    check_updates: "Check",
+    tab_home: "Home",
+    tab_gamer: "Gamer",
+    tab_updates: "Updates",
+    tab_maintenance: "Maintenance",
+    hero_ok_title: "All set",
+    hero_ok_sub: "KDE plugin active and ready for gaming.",
+    hero_setup_title: "Setup incomplete",
+    hero_setup_sub: "Follow the steps below to get started.",
+    hero_gm_on_title: "Game Mode active",
+    hero_gm_on_sub: "Static wallpapers enabled (VRAM freed).",
+    recovery_title: "Game Mode remained active from a previous session",
+    recovery_desc: "No running game was detected right now.",
+    btn_restore_gm: "Restore Wallpapers",
+    home_updates_avail: "Updates available",
+    btn_view_updates: "View updates",
+    onboarding_title: "Getting started",
+    onboarding_step1: "Install the KDE Plugin in the Updates tab.",
+    onboarding_step2: "Install the Game Mode shortcut in the Maintenance tab.",
+    btn_go: "Go",
     card_vram_panel: "GPU / VRAM Monitor",
-    checking: "Checking...",
-    multi_update_title: "Multiple updates available!",
-    btn_update_all: "Update All (Safe Order)",
-    repo_update_title: "Git repository update available!",
-    app_update_title: "New application version available!",
-    btn_download_repo: "Download Repository",
-    btn_update_repo: "Update Repository",
-    btn_update_app: "Update App",
-    btn_install_plugin: "Install Plugin",
-    btn_update_plugin: "Update Plugin",
-    sec_updates: "Updates",
-    sec_toggles: "Controls (Enable / Disable)",
-    sec_optional: "Optional Features & Maintenance",
-    sec_uninstall: "Uninstall",
-    uninstall_safe_hint: "Steam wallpapers are never deleted",
-    act_repo_title: "Local Repository (Guide + Scripts)",
-    act_repo_desc: "Clones or syncs the scripts into ~/.local/share/wallpaper-engine-kde-linux-guide.",
-    act_plugin_title: "KDE Plugin (Arch/CachyOS)",
-    act_plugin_desc: "Downloads the latest CaptSilver package, removes stale ~/.local copies, and restarts Plasma.",
-    act_app_title: "Application (Wallpaper Engine KDE Helper)",
-    act_app_desc: "Downloads the latest prebuilt release from GitHub Releases with SHA-256 verification.",
-    act_auto_gm_title: "Automatic Game Mode (When games launch)",
-    act_auto_gm_desc: "Detects games (Steam, Proton, Lutris, Heroic, Gamescope) in the background and toggles Game Mode automatically. Locks manual control while enabled.",
+    home_gm_title: "Game Mode",
+    home_gm_desc: "Unloads Wallpaper Engine to give VRAM back before gaming.",
     gm_locked_badge: "🔒 Managed by Auto Mode",
-    act_gm_toggle_title: "Game Mode (Free VRAM Now)",
-    act_gm_toggle_desc: "Instantly switches between Wallpaper Engine and your static image without restarting Plasma.",
-    act_gp_title: "Global Fullscreen Pause (Multi-monitor)",
-    act_gp_desc: "When ON, any maximized or fullscreen window pauses wallpapers on all monitors (reloads Plasma on change).",
-    act_lc_title: "LC_NUMERIC=C Fix (Comma-decimal locales)",
-    act_lc_desc: "Fixes sped-up effects on Portuguese (pt_BR) and other comma-decimal locales.",
+    btn_home_gm_on: "Enable Game Mode",
+    btn_home_gm_off: "Disable Game Mode",
+    btn_open_gamer: "Open Gamer tab →",
+    card_app: "App",
+    card_plugin: "KDE Plugin",
+    card_repo: "Guide & scripts",
+    sec_gamer: "Gamer Controls",
+    act_auto_gm_title: "Automatic Game Mode",
+    act_auto_gm_desc: "Enables when games launch (Steam, Proton, Lutris, Heroic, Gamescope) and restores on exit.",
+    lbl_advanced: "Advanced (delay & exceptions)",
+    lbl_restore_delay: "Restore delay:",
+    lbl_exceptions: "Exceptions (AppId or process):",
+    btn_save_autogame: "Save",
+    act_gm_toggle_title: "Manual Game Mode",
+    act_gm_toggle_desc: "Instantly toggles between Wallpaper Engine and your static image.",
+    act_battery_title: "Battery Mode (Laptops)",
+    act_battery_desc: "Switches to static wallpapers on battery and restores when plugged in.",
+    act_gp_title: "Global Fullscreen Pause",
+    act_gp_desc: "Pauses all monitors whenever any window is maximized or fullscreen.",
+    tag_reloads_plasma: "Reloads Plasma",
+    act_preset_title: "Optimization Preset (FPS & MSAA)",
+    act_preset_desc: "On 8 GB GPUs, 30 FPS + MSAA Off lowers GPU load while staying smooth.",
+    lbl_msaa_off: "MSAA Off",
+    btn_apply_preset: "Apply",
+    act_bench_title: "VRAM Savings Benchmark",
+    act_bench_desc: "Median of 3 readings before and after Game Mode (~3s, auto-restores).",
+    btn_vram_bench: "Run VRAM Test",
+    btn_vram_bench_running: "Measuring (~3s)...",
+    btn_copy_bench: "Copy result",
+    btn_bench_copied: "Copied ✓",
+    bench_empty_msg: "You haven't measured on this PC yet. Takes ~3 seconds and restores your wallpapers automatically.",
+    bench_context: "That's the VRAM space returned to your game when Game Mode turns on.",
+    bench_before: "With Wallpaper Engine",
+    bench_after: "In Game Mode",
+    bench_history_title: "Recent measurements",
+    sec_updates: "Updates",
+    btn_update_all: "Update All (Safe Order)",
+    kconfig_warn_title: "KDE Plugin Compatibility Warning",
+    kconfig_warn_desc: "KDE Frameworks (kconfig) has a pending update. Run 'sudo pacman -Syu' before updating the plugin.",
+    act_repo_title: "Guide & scripts",
+    act_repo_desc: "Local Game Mode scripts and documentation.",
+    btn_download_repo: "Download",
+    btn_update_repo: "Update",
+    act_plugin_title: "KDE Plugin (Arch/CachyOS)",
+    act_plugin_desc: "Official CaptSilver package with stale local copy cleanup.",
+    btn_install_plugin: "Install",
+    btn_update_plugin: "Update",
+    act_app_title: "Application (Wallpaper Engine KDE Helper)",
+    act_app_desc: "Downloads the latest release with mandatory SHA-256 verification.",
+    btn_update_app: "Update App",
+    app_uptodate_btn: "Up to date ✓",
+    sec_optional: "Settings & Maintenance",
+    act_lc_title: "LC_NUMERIC=C Fix",
+    act_lc_desc: "Fixes sped-up rain, smoke, and particles on comma-decimal locales (pt_BR, es, de_DE).",
     btn_apply_fix: "Apply Fix",
-    act_gm_install_title: "Game Mode Global Shortcut",
-    act_gm_install_desc: "Installs the per-monitor qdbus6 toggle script and registers the global shortcut in KDE Plasma 6.",
+    lc_applied_btn: "Applied ✓",
+    act_gm_install_title: "Global Game Mode Shortcut",
+    act_gm_install_desc: "Toggle Game Mode from your keyboard without opening the app.",
     shortcut_current_lbl: "Current shortcut:",
     btn_change_shortcut: "Change Shortcut",
     btn_recording_shortcut: "Press keys... (Esc cancels)",
     btn_reset_shortcut: "Default",
     btn_install_gm: "Install Shortcut",
-    act_cache_title: "Clear Shader Cache & Restart Plasma",
-    act_cache_desc: "Clears ~/.cache/wescene-renderer and restarts plasma-plasmashell.service.",
-    btn_clear_cache: "Clear & Restart",
-    btn_un_repo: "Remove Local Repository",
-    btn_un_plugin: "Uninstall KDE Plugin",
-    btn_un_lc: "Remove LC_NUMERIC=C Fix",
-    btn_un_gm: "Remove Game Mode Shortcut",
-    act_uninstall_all_title: "Uninstall Everything (Safe)",
-    act_uninstall_all_desc: "Removes this app, icon, menu shortcut, Game Mode, LC_NUMERIC=C fix, cache, and local repo.",
-    btn_uninstall_all: "Uninstall All",
-    log_title: "Activity Log",
-    btn_copy_diag: "Copy Diagnostics",
-    btn_diag_copied: "Diagnostics copied ✓",
-    btn_clear_log: "Clear",
-    vram_unsupported: "VRAM monitor available on AMD/NVIDIA",
-    footer_ai: "MIT • RixusDev • Built with AI assistance",
-    not_installed: "Not installed",
-    not_cloned: "Not downloaded",
-    up_to_date: "Up to date",
-    update_avail: "Update available",
-    repo_uptodate_btn: "Downloaded & up to date ✓",
-    app_uptodate_btn: "App up to date ✓",
-    plugin_uptodate_btn: "Installed & up to date ✓",
-    lc_applied_btn: "Applied ✓",
     gm_installed_btn: "Installed ✓",
+    act_tray_title: "Minimize to System Tray on Close",
+    act_tray_desc: "When ON, the app stays running in the background in the KDE system tray when closed. When OFF, it exits completely (0 MB RAM).",
+    act_cache_title: "Clear Shader Cache",
+    act_cache_desc: "Clears ~/.cache/wescene-renderer and restarts plasmashell.",
+    btn_clear_cache: "Clear & Restart",
+    sec_tips: "Recommendations & Tips",
+    tips_badge: "Quick guide",
+    tip1_title: "🎮 8 GB GPUs & heavy games",
+    tip1_desc: "Use 30 FPS + MSAA Off in the Gamer tab and enable Auto Game Mode to free VRAM when games launch.",
+    tip2_title: "🖥️ Dual-monitor setups",
+    tip2_desc: "Enable Global Fullscreen Pause and avoid two heavy 4K scenes simultaneously.",
+    tip3_title: "🌍 Sped-up effects (comma locales)",
+    tip3_desc: "If rain, smoke, or particles run too fast, apply the LC_NUMERIC=C Fix above.",
+    tip4_title: "🚀 Steam Launch Options",
+    tip4_desc: "For a single game: ~/.local/bin/wallpaper-game-mode.sh on && %command%; ~/.local/bin/wallpaper-game-mode.sh off",
+    log_title: "Activity Log & Diagnostics",
+    btn_auto_logs: "Auto Service Logs",
+    btn_copy_diag: "Copy Diagnostics",
+    btn_diag_copied: "Copied ✓",
+    btn_clear_log: "Clear",
+    sec_uninstall: "Uninstall",
+    uninstall_safe_hint: "Steam wallpapers are never deleted",
+    un_group_optional: "Optional items",
+    un_group_core: "Core system plugin",
+    un_group_all: "Complete app removal",
+    tag_optional: "Optional",
+    tag_core: "Core",
+    btn_remove: "Remove",
+    un_repo_title: "Guide & scripts",
+    un_repo_desc: "Removes only the local clone in ~/.local/share.",
+    un_lc_title: "LC_NUMERIC=C Fix",
+    un_lc_desc: "Removes the comma-decimal locale fix from plasmashell.",
+    un_gm_title: "Game Mode Shortcut",
+    un_gm_desc: "Removes the toggle script and global KDE shortcut.",
+    un_plugin_title: "KDE Plugin (wallpaper-engine-kde-plugin)",
+    un_plugin_desc: "Uninstalls the plugin via pacman. Your Steam wallpapers remain untouched.",
+    btn_un_plugin: "Uninstall Plugin",
+    act_uninstall_all_title: "Uninstall Everything (Safe)",
+    act_uninstall_all_desc: "Removes this app, icon, shortcut, Game Mode (manual & auto), LC_NUMERIC=C fix, cache, and local repo.",
+    btn_uninstall_all: "Uninstall All",
+    footer_ai: "MIT • RixusDev • Built with AI assistance",
     modal_title: "Confirm Safe Uninstall",
     modal_body: "This will remove Wallpaper Engine KDE Helper (binary, icon, shortcut), Game Mode, LC_NUMERIC=C fix, shader cache, and the local repo clone. Your Steam wallpapers will NOT be deleted.",
     btn_cancel: "Cancel",
     btn_confirm_uninstall: "Yes, uninstall all",
+    not_installed: "Not installed",
+    not_cloned: "Not downloaded",
+    up_to_date: "Up to date",
+    update_avail: "Available",
+    vram_unsupported: "VRAM monitor available on AMD/NVIDIA",
     last_check_prefix: "Last check",
+  },
+  es: {
+    subtitle: "Optimizador y Modo Juego para KDE Plasma 6",
+    check_updates: "Comprobar",
+    tab_home: "Inicio",
+    tab_gamer: "Gamer",
+    tab_updates: "Actualizaciones",
+    tab_maintenance: "Mantenimiento",
+    hero_ok_title: "Todo listo",
+    hero_ok_sub: "Plugin KDE activo y listo para jugar.",
+    hero_setup_title: "Configuración pendiente",
+    hero_setup_sub: "Sigue los pasos abajo para empezar.",
+    hero_gm_on_title: "Modo Juego activo",
+    hero_gm_on_sub: "Fondos estáticos activos (VRAM liberada).",
+    recovery_title: "El Modo Juego quedó activo de una sesión anterior",
+    recovery_desc: "No se detectó ningún juego ejecutándose ahora.",
+    btn_restore_gm: "Restaurar Fondos",
+    home_updates_avail: "Hay actualizaciones disponibles",
+    btn_view_updates: "Ver actualizaciones",
+    onboarding_title: "Primeros pasos",
+    onboarding_step1: "Instala el Plugin KDE en la pestaña Actualizaciones.",
+    onboarding_step2: "Instala el atajo del Modo Juego en Mantenimiento.",
+    btn_go: "Ir",
+    card_vram_panel: "Monitor de GPU / VRAM",
+    home_gm_title: "Modo Juego",
+    home_gm_desc: "Descarga Wallpaper Engine para devolver VRAM antes de jugar.",
+    gm_locked_badge: "🔒 Controlado por Modo Automático",
+    btn_home_gm_on: "Activar Modo Juego",
+    btn_home_gm_off: "Desactivar Modo Juego",
+    btn_open_gamer: "Abrir pestaña Gamer →",
+    card_app: "App",
+    card_plugin: "Plugin KDE",
+    card_repo: "Guía y scripts",
+    sec_gamer: "Controles Gamer",
+    act_auto_gm_title: "Modo Juego Automático",
+    act_auto_gm_desc: "Se activa al abrir juegos (Steam, Proton, Lutris, Heroic, Gamescope) y restaura al cerrar.",
+    lbl_advanced: "Avanzado (retraso y excepciones)",
+    lbl_restore_delay: "Retraso para restaurar:",
+    lbl_exceptions: "Excepciones (AppId o proceso):",
+    btn_save_autogame: "Guardar",
+    act_gm_toggle_title: "Modo Juego Manual",
+    act_gm_toggle_desc: "Alterna al instante entre Wallpaper Engine y tu imagen estática.",
+    act_battery_title: "Modo Batería (Portátiles)",
+    act_battery_desc: "Cambia a fondo estático con batería y lo restaura al conectar el cargador.",
+    act_gp_title: "Pausa Global en Pantalla Completa",
+    act_gp_desc: "Pausa todos los monitores cuando cualquier ventana se maximiza o entra en pantalla completa.",
+    tag_reloads_plasma: "Recarga Plasma",
+    act_preset_title: "Perfil de Optimización (FPS y MSAA)",
+    act_preset_desc: "En GPUs de 8 GB, 30 FPS + MSAA desactivado reduce carga manteniendo fluidez.",
+    lbl_msaa_off: "MSAA Desactivado",
+    btn_apply_preset: "Aplicar",
+    act_bench_title: "Prueba de Ahorro de VRAM",
+    act_bench_desc: "Mediana de 3 lecturas antes y después del Modo Juego (~3s, restaura solo).",
+    btn_vram_bench: "Probar Ahorro",
+    btn_vram_bench_running: "Midiendo (~3s)...",
+    btn_copy_bench: "Copiar resultado",
+    btn_bench_copied: "Copiado ✓",
+    bench_empty_msg: "Aún no has medido en este PC. Tarda ~3 segundos y restaura tus fondos automáticamente.",
+    bench_context: "Es el espacio de VRAM que vuelve para tu juego cuando el Modo Juego se activa.",
+    bench_before: "Con Wallpaper Engine",
+    bench_after: "En Modo Juego",
+    bench_history_title: "Últimas mediciones",
+    sec_updates: "Actualizaciones",
+    btn_update_all: "Actualizar Todo (Orden Seguro)",
+    kconfig_warn_title: "Aviso de compatibilidad del Plugin KDE",
+    kconfig_warn_desc: "Hay una actualización pendiente de KDE Frameworks (kconfig). Ejecuta 'sudo pacman -Syu' antes de actualizar el plugin.",
+    act_repo_title: "Guía y scripts",
+    act_repo_desc: "Scripts locales del Modo Juego y documentación.",
+    btn_download_repo: "Descargar",
+    btn_update_repo: "Actualizar",
+    act_plugin_title: "Plugin KDE (Arch/CachyOS)",
+    act_plugin_desc: "Paquete oficial de CaptSilver con limpieza de copias antiguas.",
+    btn_install_plugin: "Instalar",
+    btn_update_plugin: "Actualizar",
+    act_app_title: "Aplicación (Wallpaper Engine KDE Helper)",
+    act_app_desc: "Descarga la última versión con verificación SHA-256 obligatoria.",
+    btn_update_app: "Actualizar App",
+    app_uptodate_btn: "Actualizado ✓",
+    sec_optional: "Configuración y Mantenimiento",
+    act_lc_title: "Fix LC_NUMERIC=C",
+    act_lc_desc: "Corrige lluvia, humo y partículas aceleradas en idiomas con coma decimal (es, pt_BR, etc.).",
+    btn_apply_fix: "Aplicar Fix",
+    lc_applied_btn: "Aplicado ✓",
+    act_gm_install_title: "Atajo Global del Modo Juego",
+    act_gm_install_desc: "Alterna el Modo Juego desde el teclado sin abrir la aplicación.",
+    shortcut_current_lbl: "Atajo actual:",
+    btn_change_shortcut: "Cambiar Atajo",
+    btn_recording_shortcut: "Pulsa las teclas... (Esc cancela)",
+    btn_reset_shortcut: "Por defecto",
+    btn_install_gm: "Instalar Atajo",
+    gm_installed_btn: "Instalado ✓",
+    act_tray_title: "Minimizar a la Bandeja al Cerrar",
+    act_tray_desc: "Cuando está activado, la app sigue en segundo plano en la bandeja de KDE al cerrar la ventana. Cuando está desactivado, se cierra por completo (0 MB RAM).",
+    act_cache_title: "Limpiar Caché de Shaders",
+    act_cache_desc: "Limpia ~/.cache/wescene-renderer y reinicia plasmashell.",
+    btn_clear_cache: "Limpiar y Reiniciar",
+    sec_tips: "Recomendaciones y Consejos",
+    tips_badge: "Guía rápida",
+    tip1_title: "🎮 GPUs de 8 GB y juegos exigentes",
+    tip1_desc: "Usa 30 FPS + MSAA Desactivado en la pestaña Gamer y activa el Modo Juego Automático.",
+    tip2_title: "🖥️ Configuración de 2 monitores",
+    tip2_desc: "Activa la Pausa Global en Pantalla Completa y evita dos escenas 4K pesadas a la vez.",
+    tip3_title: "🌍 Efectos acelerados (coma decimal)",
+    tip3_desc: "Si la lluvia, humo o partículas van rápido, aplica el Fix LC_NUMERIC=C arriba.",
+    tip4_title: "🚀 Opciones de lanzamiento (Steam)",
+    tip4_desc: "Para un solo juego: ~/.local/bin/wallpaper-game-mode.sh on && %command%; ~/.local/bin/wallpaper-game-mode.sh off",
+    log_title: "Registro de Actividad y Diagnóstico",
+    btn_auto_logs: "Log del Automático",
+    btn_copy_diag: "Copiar Diagnóstico",
+    btn_diag_copied: "Copiado ✓",
+    btn_clear_log: "Limpiar",
+    sec_uninstall: "Desinstalación",
+    uninstall_safe_hint: "Los fondos de Steam nunca se borran",
+    un_group_optional: "Elementos opcionales",
+    un_group_core: "Plugin principal del sistema",
+    un_group_all: "Eliminación completa de la aplicación",
+    tag_optional: "Opcional",
+    tag_core: "Principal",
+    btn_remove: "Eliminar",
+    un_repo_title: "Guía y scripts",
+    un_repo_desc: "Elimina solo la copia local en ~/.local/share.",
+    un_lc_title: "Fix LC_NUMERIC=C",
+    un_lc_desc: "Elimina la corrección de coma decimal de plasmashell.",
+    un_gm_title: "Atajo Modo Juego",
+    un_gm_desc: "Elimina el script y el atajo global en KDE.",
+    un_plugin_title: "Plugin KDE (wallpaper-engine-kde-plugin)",
+    un_plugin_desc: "Desinstala el plugin vía pacman. Tus fondos de Steam permanecen intactos.",
+    btn_un_plugin: "Desinstalar Plugin",
+    act_uninstall_all_title: "Desinstalar Todo (Seguro)",
+    act_uninstall_all_desc: "Elimina esta app, icono, acceso directo, Modo Juego (manual y automático), fix LC_NUMERIC=C, caché y copia local.",
+    btn_uninstall_all: "Desinstalar Todo",
+    footer_ai: "MIT • RixusDev • Creado con asistencia de IA",
+    modal_title: "Confirmar Desinstalación Segura",
+    modal_body: "Esto eliminará Wallpaper Engine KDE Helper (binario, icono y acceso directo), Modo Juego, fix LC_NUMERIC=C, caché de shaders y la copia local del repositorio. Tus fondos de Steam NO se borrarán.",
+    btn_cancel: "Cancelar",
+    btn_confirm_uninstall: "Sí, desinstalar todo",
+    not_installed: "No instalado",
+    not_cloned: "No descargado",
+    up_to_date: "Actualizado",
+    update_avail: "Disponible",
+    vram_unsupported: "Monitor de VRAM disponible en AMD/NVIDIA",
+    last_check_prefix: "Última comprobación",
   },
 };
 
 function detectInitialLang() {
   try {
     const saved = localStorage.getItem("we_kde_lang");
-    if (saved === "pt" || saved === "en") return saved;
+    if (saved === "pt" || saved === "en" || saved === "es") return saved;
   } catch (_) {}
   const nav = (navigator.language || "en").toLowerCase();
-  return nav.startsWith("pt") ? "pt" : "en";
+  if (nav.startsWith("pt")) return "pt";
+  if (nav.startsWith("es")) return "es";
+  return "en";
 }
 
 let lang = detectInitialLang();
 let lastStatus = null;
 let lastUpdates = null;
 let lastCheckTime = null;
+let lastBench = null;
 let isBusy = false;
 let isRecordingShortcut = false;
+let selectedFps = 30;
+let autogameInputsHydrated = false;
+
+function t(key) {
+  return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+}
 
 function actionMsg(res) {
   if (!res) return "";
-  return lang === "en" && res.message_en ? res.message_en : res.message;
+  return lang === "pt" ? res.message : (res.message_en || res.message);
 }
 
-function t(key) {
-  return (I18N[lang] && I18N[lang][key]) || key;
+/* Tab Switching */
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    const active = b.dataset.tab === tabId;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `tab-${tabId}`);
+  });
+}
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+document.querySelectorAll("[data-goto-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.gotoTab));
+});
+document.getElementById("btn-go-updates").addEventListener("click", () => switchTab("updates"));
+
+/* Benchmark History (localStorage) */
+function loadBenchHistory() {
+  try {
+    return JSON.parse(localStorage.getItem("we_kde_bench_history") || "[]");
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveBenchHistory(entry) {
+  const list = loadBenchHistory();
+  list.unshift(entry);
+  try {
+    localStorage.setItem("we_kde_bench_history", JSON.stringify(list.slice(0, 5)));
+  } catch (_) {}
+}
+
+function renderBenchVisual(res) {
+  if (!res || !res.ok) return;
+  lastBench = res;
+  document.getElementById("bench-empty").classList.add("hidden");
+  document.getElementById("bench-result").classList.remove("hidden");
+  document.getElementById("btn-copy-bench").classList.remove("hidden");
+
+  const unitWord = lang === "pt" ? "liberados" : lang === "es" ? "liberados" : "freed";
+  document.getElementById("bench-hero-value").textContent = `${res.saved_mb} MB ${unitWord}`;
+
+  const subEl = document.getElementById("bench-hero-sub");
+  if (res.pct_of_total_gpu !== null && res.pct_of_total_gpu !== undefined && res.total_mb) {
+    const totalGb = (res.total_mb / 1024).toFixed(0);
+    subEl.textContent =
+      lang === "pt"
+        ? `${res.pct_of_total_gpu}% da sua GPU de ${totalGb} GB`
+        : lang === "es"
+          ? `${res.pct_of_total_gpu}% de tu GPU de ${totalGb} GB`
+          : `${res.pct_of_total_gpu}% of your ${totalGb} GB GPU`;
+  } else {
+    subEl.textContent = "";
+  }
+
+  document.getElementById("bench-val-before").textContent = `${res.before_mb} MB`;
+  document.getElementById("bench-val-after").textContent = `${res.after_mb} MB`;
+
+  const maxVal = Math.max(res.before_mb, res.after_mb, 1);
+  const afterPct = Math.round((res.after_mb / maxVal) * 100);
+  const freedPct = Math.max(0, 100 - afterPct);
+  document.getElementById("bench-bar-before").style.width = "100%";
+  document.getElementById("bench-bar-after").style.width = `${afterPct}%`;
+  document.getElementById("bench-bar-freed").style.width = `${freedPct}%`;
+
+  const hist = loadBenchHistory();
+  const histBox = document.getElementById("bench-history-box");
+  const histList = document.getElementById("bench-history-list");
+  if (hist.length > 0) {
+    histBox.classList.remove("hidden");
+    histList.innerHTML = "";
+    hist.forEach((h) => {
+      const li = document.createElement("li");
+      li.textContent = `${h.at}: ${h.before_mb} MB → ${h.after_mb} MB (-${h.saved_mb} MB)`;
+      histList.appendChild(li);
+    });
+  } else {
+    histBox.classList.add("hidden");
+  }
 }
 
 function updateFooterAutoCheck() {
   const el = document.getElementById("footer-auto-check");
-  if (lastCheckTime) {
-    el.textContent = `${t("last_check_prefix")}: ${lastCheckTime} • auto 15 min`;
-  } else {
-    el.textContent = "Auto-check: 15 min";
-  }
+  el.textContent = lastCheckTime
+    ? `${t("last_check_prefix")}: ${lastCheckTime} • auto 15 min`
+    : "Auto-check: 15 min";
 }
 
 function getPendingUpdatesList() {
@@ -210,169 +567,202 @@ function getPendingUpdatesList() {
 function applySmartUI() {
   if (isBusy) return;
 
-  // 1. Repository button
-  const btnRepo = document.getElementById("btn-sync-repo");
-  const btnUnRepo = document.getElementById("btn-uninstall-repo");
   const repoCloned = lastStatus ? lastStatus.repo_cloned : false;
   const repoNeedsUpdate = lastUpdates ? lastUpdates.repo_update_available : false;
+  const pluginInstalled = lastStatus ? Boolean(lastStatus.plugin_version) : false;
+  const pluginNeedsUpdate = lastUpdates ? lastUpdates.plugin_update_available : false;
+  const appNeedsUpdate = lastUpdates ? lastUpdates.app_update_available : false;
+  const gmInstalled = lastStatus ? lastStatus.game_mode_installed : false;
+  const gmActive = lastStatus ? lastStatus.game_mode_active : false;
+  const autoGmActive = lastStatus ? Boolean(lastStatus.auto_game_mode_active) : false;
+  const gpActive = lastStatus ? lastStatus.global_pause_active : false;
+  const batActive = lastStatus ? Boolean(lastStatus.battery_mode_active) : false;
+  const trayActive = lastStatus ? Boolean(lastStatus.minimize_to_tray) : false;
+  const lcActive = lastStatus ? lastStatus.lc_numeric_active : false;
 
+  // Home Hero Status
+  const heroDot = document.getElementById("hero-status-dot");
+  const heroTitle = document.getElementById("hero-status-title");
+  const heroSub = document.getElementById("hero-status-sub");
+  if (!pluginInstalled || !gmInstalled) {
+    heroDot.className = "status-dot warn";
+    heroTitle.textContent = t("hero_setup_title");
+    heroSub.textContent = t("hero_setup_sub");
+  } else if (gmActive) {
+    heroDot.className = "status-dot ok";
+    heroTitle.textContent = t("hero_gm_on_title");
+    heroSub.textContent = t("hero_gm_on_sub");
+  } else {
+    heroDot.className = "status-dot ok";
+    heroTitle.textContent = t("hero_ok_title");
+    heroSub.textContent = t("hero_ok_sub");
+  }
+
+  // Guided Onboarding
+  const onboarding = document.getElementById("home-onboarding");
+  const needOnboarding = lastStatus && (!pluginInstalled || !gmInstalled);
+  onboarding.classList.toggle("hidden", !needOnboarding);
+  document.getElementById("step-plugin").classList.toggle("hidden", pluginInstalled);
+  document.getElementById("step-gm").classList.toggle("hidden", gmInstalled);
+
+  // Home Quick Game Mode Button (single source of truth with Gamer tab)
+  const btnHomeGm = document.getElementById("btn-home-gm");
+  btnHomeGm.disabled = !gmInstalled || autoGmActive;
+  btnHomeGm.classList.toggle("active-on", gmActive);
+  btnHomeGm.textContent = gmActive ? t("btn_home_gm_off") : t("btn_home_gm_on");
+  document.getElementById("home-gm-locked-msg").classList.toggle("hidden", !autoGmActive);
+
+  // Updates tab badge + Home update alert
+  const pending = getPendingUpdatesList();
+  const badgeUpd = document.getElementById("badge-updates");
+  const homeUpdAlert = document.getElementById("home-updates-alert");
+  if (pending.length > 0) {
+    badgeUpd.classList.remove("hidden");
+    badgeUpd.textContent = String(pending.length);
+    homeUpdAlert.classList.remove("hidden");
+    const names = pending.map((k) =>
+      k === "repo" ? t("act_repo_title") : k === "plugin" ? t("card_plugin") : t("card_app")
+    );
+    document.getElementById("home-updates-detail").textContent = names.join(" • ");
+  } else {
+    badgeUpd.classList.add("hidden");
+    homeUpdAlert.classList.add("hidden");
+  }
+
+  const btnUpdateAll = document.getElementById("btn-update-all");
+  btnUpdateAll.classList.toggle("hidden", pending.length < 2);
+  btnUpdateAll.disabled = pending.length < 2;
+
+  // Updates Tab Buttons + Status Badges (Status BEFORE Action)
+  const stRepo = document.getElementById("st-badge-repo");
+  const btnRepo = document.getElementById("btn-sync-repo");
+  const btnUnRepo = document.getElementById("btn-uninstall-repo");
   if (!repoCloned) {
+    stRepo.className = "status-pill";
+    stRepo.textContent = t("not_cloned");
     btnRepo.disabled = false;
     btnRepo.className = "btn btn-primary";
     btnRepo.textContent = t("btn_download_repo");
     btnUnRepo.disabled = true;
   } else if (repoNeedsUpdate) {
+    stRepo.className = "status-pill avail";
+    stRepo.textContent = t("update_avail");
     btnRepo.disabled = false;
     btnRepo.className = "btn btn-primary";
     btnRepo.textContent = t("btn_update_repo");
     btnUnRepo.disabled = false;
   } else {
+    stRepo.className = "status-pill ok";
+    stRepo.textContent = t("up_to_date");
     btnRepo.disabled = true;
     btnRepo.className = "btn btn-uptodate";
-    btnRepo.textContent = t("repo_uptodate_btn");
+    btnRepo.textContent = t("app_uptodate_btn");
     btnUnRepo.disabled = false;
   }
 
-  // 2. App button
-  const btnApp = document.getElementById("btn-sync-app");
-  const appNeedsUpdate = lastUpdates ? lastUpdates.app_update_available : false;
-  if (appNeedsUpdate) {
-    btnApp.disabled = false;
-    btnApp.className = "btn btn-accent";
-    btnApp.textContent = t("btn_update_app");
-  } else if (lastUpdates) {
-    btnApp.disabled = true;
-    btnApp.className = "btn btn-uptodate";
-    btnApp.textContent = t("app_uptodate_btn");
-  }
-
-  // 3. KDE Plugin button
+  const stPlugin = document.getElementById("st-badge-plugin");
   const btnPlugin = document.getElementById("btn-install-plugin");
   const btnUnPlugin = document.getElementById("btn-uninstall-plugin");
-  const pluginInstalled = lastStatus ? Boolean(lastStatus.plugin_version) : false;
-  const pluginNeedsUpdate = lastUpdates ? lastUpdates.plugin_update_available : false;
-
   if (!pluginInstalled) {
+    stPlugin.className = "status-pill";
+    stPlugin.textContent = t("not_installed");
     btnPlugin.disabled = false;
-    btnPlugin.className = "btn btn-secondary";
+    btnPlugin.className = "btn btn-primary";
     btnPlugin.textContent = t("btn_install_plugin");
     btnUnPlugin.disabled = true;
   } else if (pluginNeedsUpdate) {
+    stPlugin.className = "status-pill avail";
+    stPlugin.textContent = lastUpdates.latest_plugin_tag || t("update_avail");
     btnPlugin.disabled = false;
     btnPlugin.className = "btn btn-primary";
     btnPlugin.textContent = t("btn_update_plugin");
     btnUnPlugin.disabled = false;
   } else {
+    stPlugin.className = "status-pill ok";
+    stPlugin.textContent = t("up_to_date");
     btnPlugin.disabled = true;
     btnPlugin.className = "btn btn-uptodate";
-    btnPlugin.textContent = t("plugin_uptodate_btn");
+    btnPlugin.textContent = t("app_uptodate_btn");
     btnUnPlugin.disabled = false;
   }
 
-  // 4. Multi-update button (appears when 2+ items need updates)
-  const pending = getPendingUpdatesList();
-  const btnUpdateAll = document.getElementById("btn-update-all");
-  const bannerMulti = document.getElementById("banner-multi");
-  const bannerMultiDetail = document.getElementById("banner-multi-detail");
-  if (pending.length >= 2) {
-    btnUpdateAll.classList.remove("hidden");
-    btnUpdateAll.disabled = false;
-    bannerMulti.classList.remove("hidden");
-    const labels = pending.map((k) =>
-      k === "repo" ? (lang === "pt" ? "Repositório" : "Repository") :
-      k === "plugin" ? (lang === "pt" ? "Plugin KDE" : "KDE Plugin") :
-      (lang === "pt" ? "Aplicativo" : "App")
-    );
-    bannerMultiDetail.textContent = `${labels.join(" → ")}`;
+  const stApp = document.getElementById("st-badge-app");
+  const btnApp = document.getElementById("btn-sync-app");
+  if (appNeedsUpdate) {
+    stApp.className = "status-pill avail";
+    stApp.textContent = lastUpdates.latest_app_tag || t("update_avail");
+    btnApp.disabled = false;
+    btnApp.className = "btn btn-accent";
+    btnApp.textContent = t("btn_update_app");
   } else {
-    btnUpdateAll.classList.add("hidden");
-    bannerMulti.classList.add("hidden");
+    stApp.className = "status-pill ok";
+    stApp.textContent = t("up_to_date");
+    btnApp.disabled = true;
+    btnApp.className = "btn btn-uptodate";
+    btnApp.textContent = t("app_uptodate_btn");
   }
 
-  // 5. Toggle Switches (Auto Game Mode, Manual Game Mode, Global Fullscreen Pause)
-  const swAutoGm = document.getElementById("switch-auto-gm");
-  const lblAutoGm = document.getElementById("lbl-switch-auto-gm");
-  const autoGmActive = lastStatus ? Boolean(lastStatus.auto_game_mode_active) : false;
-  swAutoGm.disabled = false;
-  swAutoGm.setAttribute("aria-checked", autoGmActive ? "true" : "false");
-  lblAutoGm.textContent = autoGmActive ? "ON" : "OFF";
-  lblAutoGm.className = `switch-state ${autoGmActive ? "on" : ""}`;
+  // Gamer Switches
+  const setSwitch = (swId, lblId, val, disabled = false) => {
+    const sw = document.getElementById(swId);
+    const lbl = document.getElementById(lblId);
+    sw.disabled = disabled;
+    sw.setAttribute("aria-checked", val ? "true" : "false");
+    lbl.textContent = val ? "ON" : "OFF";
+    lbl.className = `switch-state ${val ? "on" : ""}`;
+  };
 
-  const swGm = document.getElementById("switch-gm");
-  const lblGm = document.getElementById("lbl-switch-gm");
-  const rowGmManual = document.getElementById("row-gm-manual");
-  const gmLockBadge = document.getElementById("gm-lock-badge");
-  const gmInstalled = lastStatus ? lastStatus.game_mode_installed : false;
-  const gmActive = lastStatus ? lastStatus.game_mode_active : false;
-  swGm.disabled = !gmInstalled || autoGmActive;
-  swGm.setAttribute("aria-checked", gmActive ? "true" : "false");
-  lblGm.textContent = gmActive ? "ON" : "OFF";
-  lblGm.className = `switch-state ${gmActive ? "on" : ""}`;
-  rowGmManual.classList.toggle("toggle-locked", autoGmActive);
-  gmLockBadge.classList.toggle("hidden", !autoGmActive);
+  setSwitch("switch-auto-gm", "lbl-switch-auto-gm", autoGmActive, false);
+  setSwitch("switch-gm", "lbl-switch-gm", gmActive, !gmInstalled || autoGmActive);
+  document.getElementById("row-gm-manual").classList.toggle("toggle-locked", autoGmActive);
+  document.getElementById("gm-lock-badge").classList.toggle("hidden", !autoGmActive);
+  setSwitch("switch-battery", "lbl-switch-battery", batActive, false);
+  setSwitch("switch-gp", "lbl-switch-gp", gpActive, false);
+  setSwitch("switch-tray", "lbl-switch-tray", trayActive, false);
 
-  const swGp = document.getElementById("switch-gp");
-  const lblGp = document.getElementById("lbl-switch-gp");
-  const gpActive = lastStatus ? lastStatus.global_pause_active : false;
-  swGp.disabled = false;
-  swGp.setAttribute("aria-checked", gpActive ? "true" : "false");
-  lblGp.textContent = gpActive ? "ON" : "OFF";
-  lblGp.className = `switch-state ${gpActive ? "on" : ""}`;
+  // VRAM Benchmark button lock
+  const btnBench = document.getElementById("btn-vram-bench");
+  const hasVramSensor = lastStatus && lastStatus.vram_used_mb !== null;
+  btnBench.disabled = !gmInstalled || gmActive || autoGmActive || !hasVramSensor;
 
-  // 6. Optional features
+  // Maintenance Buttons
   const btnLc = document.getElementById("btn-lc-fix");
   const btnLcRem = document.getElementById("btn-lc-remove");
-  const lcActive = lastStatus ? lastStatus.lc_numeric_active : false;
-  if (lcActive) {
-    btnLc.disabled = true;
-    btnLc.className = "btn btn-uptodate";
-    btnLc.textContent = t("lc_applied_btn");
-    btnLcRem.disabled = false;
-  } else {
-    btnLc.disabled = false;
-    btnLc.className = "btn btn-secondary";
-    btnLc.textContent = t("btn_apply_fix");
-    btnLcRem.disabled = true;
-  }
+  btnLc.disabled = lcActive;
+  btnLc.className = lcActive ? "btn btn-uptodate" : "btn btn-secondary";
+  btnLc.textContent = lcActive ? t("lc_applied_btn") : t("btn_apply_fix");
+  btnLcRem.disabled = !lcActive;
 
   const btnGm = document.getElementById("btn-install-gm");
   const btnUnGm = document.getElementById("btn-uninstall-gm");
   const btnChangeSc = document.getElementById("btn-change-shortcut");
   const btnResetSc = document.getElementById("btn-reset-shortcut");
   const kbdSc = document.getElementById("gm-shortcut-kbd");
-  if (gmInstalled) {
-    btnGm.disabled = true;
-    btnGm.className = "btn btn-uptodate";
-    btnGm.textContent = t("gm_installed_btn");
-    btnUnGm.disabled = false;
-    btnChangeSc.disabled = false;
-    btnResetSc.disabled = false;
-    kbdSc.textContent = (lastStatus && lastStatus.game_mode_shortcut) || "Ctrl+Shift+'";
-  } else {
-    btnGm.disabled = false;
-    btnGm.className = "btn btn-secondary";
-    btnGm.textContent = t("btn_install_gm");
-    btnUnGm.disabled = true;
-    btnChangeSc.disabled = true;
-    btnResetSc.disabled = true;
-    kbdSc.textContent = "—";
-  }
+  btnGm.disabled = gmInstalled;
+  btnGm.className = gmInstalled ? "btn btn-uptodate" : "btn btn-secondary";
+  btnGm.textContent = gmInstalled ? t("gm_installed_btn") : t("btn_install_gm");
+  btnUnGm.disabled = !gmInstalled;
+  btnChangeSc.disabled = !gmInstalled;
+  btnResetSc.disabled = !gmInstalled;
+  kbdSc.textContent = gmInstalled ? ((lastStatus && lastStatus.game_mode_shortcut) || "Ctrl+Shift+'") : "—";
 
   updateFooterAutoCheck();
 }
 
 function applyLang() {
-  document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
-  document.getElementById("lang-current").textContent = t("lang_current");
-  document.getElementById("btn-lang-target").textContent = t("lang_switch_to");
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
+  document.querySelectorAll(".lang-seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.lang === lang);
+  });
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
     el.textContent = t(key);
   });
+  if (lastBench) renderBenchVisual(lastBench);
   applySmartUI();
 }
 
-function appendLog(line) {
+function appendLog(line, openOnError = false) {
   const box = document.getElementById("log-output");
   const stamp = new Date().toLocaleTimeString();
   if (box.textContent === "Pronto." || box.textContent === "Ready.") {
@@ -381,30 +771,36 @@ function appendLog(line) {
     box.textContent += `\n[${stamp}] ${line}`;
   }
   box.scrollTop = box.scrollHeight;
+  if (openOnError) {
+    document.getElementById("log-details").open = true;
+  }
 }
 
 function setBusy(busy) {
   isBusy = busy;
   document.querySelectorAll("button").forEach((b) => {
-    if (b.id !== "btn-clear-log" && b.id !== "btn-lang" && !b.closest("dialog")) {
+    if (
+      b.id !== "btn-clear-log" &&
+      !b.classList.contains("lang-seg-btn") &&
+      !b.classList.contains("tab-btn") &&
+      !b.closest("dialog")
+    ) {
       b.disabled = busy;
     }
   });
-  if (!busy) {
-    applySmartUI();
-  }
+  if (!busy) applySmartUI();
 }
 
 async function refreshStatus() {
   try {
     const st = await invoke("get_system_status");
     lastStatus = st;
-    document.getElementById("val-app").textContent = `v${st.app_version}`;
-    document.getElementById("val-plugin").textContent =
-      st.plugin_version ? `v${st.plugin_version}` : t("not_installed");
-    document.getElementById("val-repo").textContent =
-      st.repo_cloned && st.local_commit ? `#${st.local_commit}` : t("not_cloned");
 
+    document.getElementById("val-app").textContent = `v${st.app_version}`;
+    document.getElementById("val-plugin").textContent = st.plugin_version ? `v${st.plugin_version}` : t("not_installed");
+    document.getElementById("val-repo").textContent = st.repo_cloned ? t("up_to_date") : t("not_cloned");
+
+    // VRAM Monitor
     if (st.vram_used_mb !== null && st.vram_total_mb !== null && st.vram_total_mb > 0) {
       document.getElementById("val-vram").textContent = `${st.vram_used_mb} MB / ${st.vram_total_mb} MB`;
       const pctVram = Math.min(100, Math.round((st.vram_used_mb / st.vram_total_mb) * 100));
@@ -418,89 +814,82 @@ async function refreshStatus() {
       document.getElementById("vram-bar-fill").style.width = "0%";
     }
 
-    const pillLc = document.getElementById("pill-lc");
-    pillLc.className = `pill ${st.lc_numeric_active ? "ok" : ""}`;
-    pillLc.textContent = st.lc_numeric_active ? "LC_NUMERIC=C ✓" : "LC_NUMERIC=C: OFF";
+    // Unified ON=green / OFF=neutral pills (both Home and Gamer)
+    const setPill = (id, on, text) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = `pill ${on ? "ok" : ""}`;
+      el.textContent = text;
+    };
 
-    const pillGp = document.getElementById("pill-gp");
-    pillGp.className = `pill ${st.global_pause_active ? "ok" : ""}`;
-    pillGp.textContent = st.global_pause_active
-      ? (lang === "pt" ? "Pausa Global: ON" : "Global Pause: ON")
-      : (lang === "pt" ? "Pausa Global: OFF" : "Global Pause: OFF");
-
-    const pillAutoGm = document.getElementById("pill-auto-gm");
-    pillAutoGm.className = `pill ${st.auto_game_mode_active ? "ok" : ""}`;
-    pillAutoGm.textContent = st.auto_game_mode_active ? "Auto: ON" : "Auto: OFF";
-
-    const pillGm = document.getElementById("pill-gm");
     const gmOn = st.game_mode_installed && st.game_mode_active;
-    pillGm.className = `pill ${gmOn ? "ok" : ""}`;
-    pillGm.textContent = st.game_mode_installed
-      ? (gmOn
-          ? (lang === "pt" ? "Modo Jogo: ON" : "Game Mode: ON")
-          : (lang === "pt" ? "Modo Jogo: OFF" : "Game Mode: OFF"))
-      : (lang === "pt" ? "Modo Jogo: OFF" : "Game Mode: OFF");
+    const gmText = gmOn
+      ? (lang === "en" ? "Game Mode: ON" : "Modo Jogo: ON")
+      : (lang === "en" ? "Game Mode: OFF" : "Modo Jogo: OFF");
+    const autoText = st.auto_game_mode_active ? "Auto: ON" : "Auto: OFF";
+    const gpText = st.global_pause_active
+      ? (lang === "en" ? "Global Pause: ON" : "Pausa Global: ON")
+      : (lang === "en" ? "Global Pause: OFF" : "Pausa Global: OFF");
+
+    setPill("pill-auto-gm", st.auto_game_mode_active, autoText);
+    setPill("home-pill-auto", st.auto_game_mode_active, autoText);
+    setPill("pill-gm", gmOn, gmText);
+    setPill("home-pill-gm", gmOn, gmText);
+    setPill("pill-gp", st.global_pause_active, gpText);
+    setPill("home-pill-gp", st.global_pause_active, gpText);
+    setPill("pill-lc", st.lc_numeric_active, st.lc_numeric_active ? "LC_NUMERIC=C ✓" : "LC_NUMERIC=C: OFF");
+
+    // Alerts
+    document.getElementById("banner-recovery").classList.toggle("hidden", !st.stale_game_mode_recovery);
+    document.getElementById("banner-kconfig").classList.toggle("hidden", !st.kconfig_update_warning);
+    if (st.kconfig_update_warning) {
+      document.getElementById("kconfig-warn-detail").textContent =
+        `${t("kconfig_warn_desc")} (${st.kconfig_update_warning})`;
+    }
+
+    // Home last saved VRAM chip
+    const heroSaved = document.getElementById("hero-saved-chip");
+    if (st.last_vram_saved_mb) {
+      heroSaved.classList.remove("hidden");
+      heroSaved.textContent = `-${st.last_vram_saved_mb} MB VRAM`;
+    } else {
+      heroSaved.classList.add("hidden");
+    }
+
+    // Hydrate saved inputs once
+    if (!autogameInputsHydrated) {
+      autogameInputsHydrated = true;
+      const selDelay = document.getElementById("sel-restore-delay");
+      const delayVal = String(st.autogame_restore_delay_sec ?? 5);
+      if ([...selDelay.options].some((o) => o.value === delayVal)) selDelay.value = delayVal;
+      document.getElementById("inp-exceptions").value = (st.autogame_exceptions || []).join(", ");
+      if (st.wallpaper_fps && [15, 30, 60].includes(st.wallpaper_fps)) {
+        selectedFps = st.wallpaper_fps;
+        document.querySelectorAll(".btn-fps").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.fps) === selectedFps);
+        });
+      }
+      if (st.wallpaper_msaa_off !== null && st.wallpaper_msaa_off !== undefined) {
+        document.getElementById("chk-msaa-off").checked = Boolean(st.wallpaper_msaa_off);
+      }
+    }
 
     applySmartUI();
   } catch (err) {
-    appendLog(`Erro ao ler status: ${err}`);
+    appendLog(`Error: ${err}`, true);
   }
 }
 
 async function refreshUpdates(silent = false) {
-  if (!silent) {
-    appendLog(lang === "pt" ? "Verificando atualizações no GitHub..." : "Checking GitHub for updates...");
-  }
+  if (!silent) appendLog("Checking GitHub for updates...");
   try {
     const u = await invoke("check_updates");
     lastUpdates = u;
     lastCheckTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-    // Repo update banner
-    const bannerRepo = document.getElementById("banner-repo");
-    const repoDetail = document.getElementById("banner-repo-detail");
-    if (u.repo_update_available && u.remote_commit) {
-      bannerRepo.classList.remove("hidden");
-      const loc = u.local_commit ? `#${u.local_commit}` : t("not_cloned");
-      repoDetail.textContent = `${loc} → #${u.remote_commit}`;
-      document.getElementById("sub-repo").textContent = `${t("update_avail")} (#${u.remote_commit})`;
-    } else {
-      bannerRepo.classList.add("hidden");
-      document.getElementById("sub-repo").textContent = u.remote_commit
-        ? `${t("up_to_date")} (#${u.remote_commit})`
-        : "RixusDev/wallpaper-engine-kde-linux-guide";
-    }
-
-    // App update banner
-    const bannerApp = document.getElementById("banner-app");
-    const appDetail = document.getElementById("banner-app-detail");
-    if (u.app_update_available && u.latest_app_tag) {
-      bannerApp.classList.remove("hidden");
-      appDetail.textContent = `v${u.app_version} → ${u.latest_app_tag}`;
-      document.getElementById("sub-app").textContent = `${t("update_avail")}: ${u.latest_app_tag}`;
-    } else {
-      bannerApp.classList.add("hidden");
-      document.getElementById("sub-app").textContent = u.latest_app_tag
-        ? `${t("up_to_date")} (${u.latest_app_tag})`
-        : t("up_to_date");
-    }
-
-    // Plugin status subtext
-    if (u.latest_plugin_tag) {
-      document.getElementById("sub-plugin").textContent = u.plugin_update_available
-        ? `${t("update_avail")}: ${u.latest_plugin_tag}`
-        : `${t("up_to_date")} (${u.latest_plugin_tag})`;
-    }
-
     applySmartUI();
-
-    if (u.error) {
-      appendLog(`Aviso: ${u.error}`);
-    } else if (!silent) {
-      appendLog(lang === "pt" ? "Verificação de atualizações concluída." : "Update check finished.");
-    }
+    if (u.error) appendLog(`Warning: ${u.error}`);
   } catch (err) {
-    appendLog(`Erro ao verificar atualizações: ${err}`);
+    appendLog(`Update check error: ${err}`, true);
   }
 }
 
@@ -509,21 +898,17 @@ async function runAction(cmdName, label, args = undefined) {
   appendLog(`${label}...`);
   try {
     const res = args !== undefined ? await invoke(cmdName, args) : await invoke(cmdName);
-    appendLog(`${res.ok ? "✓" : "✗"} ${actionMsg(res)}`);
-    if (res.output) {
-      appendLog(res.output);
-    }
+    appendLog(`${res.ok ? "✓" : "✗"} ${actionMsg(res)}`, !res.ok);
+    if (res.output) appendLog(res.output);
   } catch (err) {
-    appendLog(`✗ ${err}`);
+    appendLog(`✗ ${err}`, true);
   } finally {
     setBusy(false);
     await refreshStatus();
     if (
-      cmdName === "update_repository" ||
-      cmdName === "uninstall_repository" ||
-      cmdName === "update_app" ||
-      cmdName === "install_or_update_plugin" ||
-      cmdName === "uninstall_plugin"
+      ["update_repository", "uninstall_repository", "update_app", "install_or_update_plugin", "uninstall_plugin"].includes(
+        cmdName
+      )
     ) {
       await refreshUpdates(true);
     }
@@ -533,31 +918,25 @@ async function runAction(cmdName, label, args = undefined) {
 async function runUpdateAllSafe() {
   const pending = getPendingUpdatesList();
   if (pending.length === 0) return;
-
   setBusy(true);
-  appendLog(lang === "pt" ? "Iniciando atualização completa em ordem segura..." : "Starting full update in safe order...");
   try {
     if (pending.includes("repo")) {
-      appendLog(lang === "pt" ? "1/3 • Atualizando repositório..." : "1/3 • Updating repository...");
       const r1 = await invoke("update_repository");
-      appendLog(`${r1.ok ? "✓" : "✗"} ${actionMsg(r1)}`);
-      if (!r1.ok) throw new Error(r1.output || actionMsg(r1));
+      appendLog(`${r1.ok ? "✓" : "✗"} ${actionMsg(r1)}`, !r1.ok);
+      if (!r1.ok) throw new Error(actionMsg(r1));
     }
     if (pending.includes("plugin")) {
-      appendLog(lang === "pt" ? "2/3 • Atualizando plugin KDE..." : "2/3 • Updating KDE plugin...");
       const r2 = await invoke("install_or_update_plugin");
-      appendLog(`${r2.ok ? "✓" : "✗"} ${actionMsg(r2)}`);
-      if (!r2.ok) throw new Error(r2.output || actionMsg(r2));
+      appendLog(`${r2.ok ? "✓" : "✗"} ${actionMsg(r2)}`, !r2.ok);
+      if (!r2.ok) throw new Error(actionMsg(r2));
     }
     if (pending.includes("app")) {
-      appendLog(lang === "pt" ? "3/3 • Atualizando aplicativo..." : "3/3 • Updating app...");
       const r3 = await invoke("update_app");
-      appendLog(`${r3.ok ? "✓" : "✗"} ${actionMsg(r3)}`);
-      if (!r3.ok) throw new Error(r3.output || actionMsg(r3));
+      appendLog(`${r3.ok ? "✓" : "✗"} ${actionMsg(r3)}`, !r3.ok);
+      if (!r3.ok) throw new Error(actionMsg(r3));
     }
-    appendLog(lang === "pt" ? "✓ Todas as atualizações concluídas com sucesso!" : "✓ All updates completed safely!");
   } catch (err) {
-    appendLog(`✗ Atualização interrompida por segurança: ${err}`);
+    appendLog(`✗ ${err}`, true);
   } finally {
     setBusy(false);
     await refreshStatus();
@@ -565,19 +944,20 @@ async function runUpdateAllSafe() {
   }
 }
 
-document.getElementById("btn-lang").addEventListener("click", () => {
-  lang = lang === "pt" ? "en" : "pt";
-  try {
-    localStorage.setItem("we_kde_lang", lang);
-  } catch (_) {}
-  applyLang();
-  refreshStatus();
+/* Event Bindings */
+document.querySelectorAll(".lang-seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const next = btn.dataset.lang;
+    if (next === "pt" || next === "en" || next === "es") {
+      lang = next;
+      try { localStorage.setItem("we_kde_lang", lang); } catch (_) {}
+      applyLang();
+      refreshStatus();
+    }
+  });
 });
 
-document.getElementById("btn-open-repo").addEventListener("click", () => {
-  invoke("open_url", { url: REPO_URL });
-});
-
+document.getElementById("btn-open-repo").addEventListener("click", () => invoke("open_url", { url: REPO_URL }));
 document.getElementById("btn-check-updates").addEventListener("click", async () => {
   setBusy(true);
   await refreshStatus();
@@ -585,97 +965,170 @@ document.getElementById("btn-check-updates").addEventListener("click", async () 
   setBusy(false);
 });
 
+document.getElementById("btn-home-gm").addEventListener("click", () =>
+  runAction("toggle_game_mode", t("home_gm_title"))
+);
+document.getElementById("btn-restore-gm").addEventListener("click", () =>
+  runAction("restore_game_mode", t("btn_restore_gm"))
+);
+
 document.getElementById("btn-update-all").addEventListener("click", runUpdateAllSafe);
-document.getElementById("btn-update-all-banner").addEventListener("click", runUpdateAllSafe);
-
-document.getElementById("btn-update-repo").addEventListener("click", () =>
-  runAction("update_repository", t("btn_update_repo"))
-);
 document.getElementById("btn-sync-repo").addEventListener("click", () =>
-  runAction("update_repository", lastStatus && lastStatus.repo_cloned ? t("btn_update_repo") : t("btn_download_repo"))
-);
-document.getElementById("btn-uninstall-repo").addEventListener("click", () =>
-  runAction("uninstall_repository", t("btn_un_repo"))
-);
-
-document.getElementById("btn-update-app").addEventListener("click", () =>
-  runAction("update_app", t("btn_update_app"))
+  runAction("update_repository", t("act_repo_title"))
 );
 document.getElementById("btn-sync-app").addEventListener("click", () =>
   runAction("update_app", t("btn_update_app"))
 );
-
 document.getElementById("btn-install-plugin").addEventListener("click", () =>
-  runAction("install_or_update_plugin", t("btn_install_plugin"))
-);
-document.getElementById("btn-uninstall-plugin").addEventListener("click", () =>
-  runAction("uninstall_plugin", t("btn_un_plugin"))
+  runAction("install_or_update_plugin", t("act_plugin_title"))
 );
 
-// Distinct Toggle Switches
-document.getElementById("switch-auto-gm").addEventListener("click", () => {
-  const nextEnable = !(lastStatus && lastStatus.auto_game_mode_active);
-  runAction("set_auto_game_mode", t("act_auto_gm_title"), { enable: nextEnable });
-});
+document.getElementById("switch-auto-gm").addEventListener("click", () =>
+  runAction("set_auto_game_mode", t("act_auto_gm_title"), {
+    enable: !(lastStatus && lastStatus.auto_game_mode_active),
+  })
+);
 document.getElementById("switch-gm").addEventListener("click", () =>
   runAction("toggle_game_mode", t("act_gm_toggle_title"))
 );
-document.getElementById("switch-gp").addEventListener("click", () => {
-  const nextEnable = !(lastStatus && lastStatus.global_pause_active);
-  runAction("set_global_pause", t("act_gp_title"), { enable: nextEnable });
-});
-
-document.getElementById("btn-lc-fix").addEventListener("click", () =>
-  runAction("apply_lc_numeric_fix", t("btn_apply_fix"))
+document.getElementById("switch-battery").addEventListener("click", () =>
+  runAction("set_battery_mode", t("act_battery_title"), {
+    enable: !(lastStatus && lastStatus.battery_mode_active),
+  })
 );
-document.getElementById("btn-lc-remove").addEventListener("click", () =>
-  runAction("remove_lc_numeric_fix", t("btn_un_lc"))
+document.getElementById("switch-gp").addEventListener("click", () =>
+  runAction("set_global_pause", t("act_gp_title"), {
+    enable: !(lastStatus && lastStatus.global_pause_active),
+  })
 );
-
-document.getElementById("btn-install-gm").addEventListener("click", () =>
-  runAction("install_game_mode", t("btn_install_gm"))
-);
-document.getElementById("btn-uninstall-gm").addEventListener("click", () =>
-  runAction("uninstall_game_mode", t("btn_un_gm"))
+document.getElementById("switch-tray").addEventListener("click", () =>
+  runAction("set_minimize_to_tray", t("act_tray_title"), {
+    enable: !(lastStatus && lastStatus.minimize_to_tray),
+  })
 );
 
-document.getElementById("btn-clear-cache").addEventListener("click", () =>
-  runAction("clear_cache_and_restart", t("btn_clear_cache"))
-);
-
-const confirmDialog = document.getElementById("confirm-dialog");
-document.getElementById("btn-uninstall-all").addEventListener("click", () => {
-  confirmDialog.showModal();
-});
-document.getElementById("btn-modal-cancel").addEventListener("click", () => {
-  confirmDialog.close();
-});
-document.getElementById("btn-modal-confirm").addEventListener("click", () => {
-  confirmDialog.close();
-  runAction("uninstall_all_safe", t("btn_uninstall_all"));
+document.getElementById("btn-save-autogame").addEventListener("click", () => {
+  const delay = Number(document.getElementById("sel-restore-delay").value) || 5;
+  const raw = document.getElementById("inp-exceptions").value || "";
+  const exceptions = raw.split(/[,\n]+/).map((s) => s.trim()).filter(Boolean);
+  runAction("save_autogame_settings", t("btn_save_autogame"), { exceptions, restoreDelaySec: delay });
 });
 
-document.getElementById("btn-clear-log").addEventListener("click", () => {
-  document.getElementById("log-output").textContent = lang === "pt" ? "Pronto." : "Ready.";
+document.querySelectorAll(".btn-fps").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    selectedFps = Number(btn.dataset.fps) || 30;
+    document.querySelectorAll(".btn-fps").forEach((b) => b.classList.toggle("active", b === btn));
+  });
 });
 
-// Copy Diagnostics button
+document.getElementById("btn-apply-preset").addEventListener("click", () => {
+  const msaaOff = document.getElementById("chk-msaa-off").checked;
+  runAction("apply_gamer_preset", t("btn_apply_preset"), { fps: selectedFps, msaaOff });
+});
+
+/* Visual VRAM Benchmark with step progress & Copy Result */
+document.getElementById("btn-vram-bench").addEventListener("click", async () => {
+  const btn = document.getElementById("btn-vram-bench");
+  const prog = document.getElementById("bench-progress");
+  const progFill = document.getElementById("bench-progress-fill");
+  const stepLbl = document.getElementById("bench-step-label");
+
+  const steps =
+    lang === "pt"
+      ? ["Medindo com wallpaper…", "Ligando Modo Jogo…", "Medindo VRAM em Modo Jogo…", "Restaurando wallpapers…"]
+      : lang === "es"
+        ? ["Midiendo con fondo…", "Activando Modo Juego…", "Midiendo en Modo Juego…", "Restaurando fondos…"]
+        : ["Measuring with wallpaper…", "Enabling Game Mode…", "Measuring in Game Mode…", "Restoring wallpapers…"];
+
+  setBusy(true);
+  btn.textContent = t("btn_vram_bench_running");
+  document.getElementById("bench-empty").classList.add("hidden");
+  prog.classList.remove("hidden");
+  stepLbl.textContent = steps[0];
+  progFill.style.width = "18%";
+
+  const t1 = setTimeout(() => { stepLbl.textContent = steps[1]; progFill.style.width = "45%"; }, 600);
+  const t2 = setTimeout(() => { stepLbl.textContent = steps[2]; progFill.style.width = "75%"; }, 1400);
+  const t3 = setTimeout(() => { stepLbl.textContent = steps[3]; progFill.style.width = "92%"; }, 2300);
+
+  try {
+    const res = await invoke("run_vram_benchmark");
+    progFill.style.width = "100%";
+    appendLog(`${res.ok ? "✓" : "✗"} ${actionMsg(res)}`, !res.ok);
+    if (res.ok) {
+      saveBenchHistory({
+        at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        before_mb: res.before_mb,
+        after_mb: res.after_mb,
+        saved_mb: res.saved_mb,
+      });
+      renderBenchVisual(res);
+    }
+  } catch (err) {
+    appendLog(`✗ ${err}`, true);
+  } finally {
+    clearTimeout(t1);
+    clearTimeout(t2);
+    clearTimeout(t3);
+    prog.classList.add("hidden");
+    btn.textContent = t("btn_vram_bench");
+    setBusy(false);
+    await refreshStatus();
+  }
+});
+
+document.getElementById("btn-copy-bench").addEventListener("click", async () => {
+  if (!lastBench) return;
+  const btn = document.getElementById("btn-copy-bench");
+  const gpuTxt = lastStatus && lastStatus.gpu_vendor ? lastStatus.gpu_vendor : "GPU";
+  const totalGb = lastBench.total_mb ? ` (${(lastBench.total_mb / 1024).toFixed(0)} GB)` : "";
+  const pctTxt = lastBench.pct_of_total_gpu !== null ? ` (${lastBench.pct_of_total_gpu}% of total VRAM)` : "";
+  const text =
+    `Wallpaper Engine KDE Helper — VRAM Savings Benchmark (median of 3 readings)\n` +
+    `- GPU: ${gpuTxt}${totalGb}\n` +
+    `- With Wallpaper Engine: ${lastBench.before_mb} MB\n` +
+    `- In Game Mode: ${lastBench.after_mb} MB\n` +
+    `- Freed: ${lastBench.saved_mb} MB${pctTxt}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = t("btn_bench_copied");
+    setTimeout(() => { btn.textContent = t("btn_copy_bench"); }, 2000);
+  } catch (err) {
+    appendLog(`✗ ${err}`, true);
+  }
+});
+
+/* Maintenance & Uninstall Bindings */
+document.getElementById("btn-lc-fix").addEventListener("click", () => runAction("apply_lc_numeric_fix", t("btn_apply_fix")));
+document.getElementById("btn-lc-remove").addEventListener("click", () => runAction("remove_lc_numeric_fix", t("un_lc_title")));
+document.getElementById("btn-install-gm").addEventListener("click", () => runAction("install_game_mode", t("btn_install_gm")));
+document.getElementById("btn-uninstall-gm").addEventListener("click", () => runAction("uninstall_game_mode", t("un_gm_title")));
+document.getElementById("btn-uninstall-repo").addEventListener("click", () => runAction("uninstall_repository", t("un_repo_title")));
+document.getElementById("btn-uninstall-plugin").addEventListener("click", () => runAction("uninstall_plugin", t("btn_un_plugin")));
+document.getElementById("btn-clear-cache").addEventListener("click", () => runAction("clear_cache_and_restart", t("btn_clear_cache")));
+
+document.getElementById("btn-auto-logs").addEventListener("click", () => {
+  document.getElementById("log-details").open = true;
+  runAction("get_autogame_logs", t("btn_auto_logs"));
+});
+
 document.getElementById("btn-copy-diag").addEventListener("click", async () => {
   const btn = document.getElementById("btn-copy-diag");
   try {
     const report = await invoke("generate_diagnostics");
     await navigator.clipboard.writeText(report);
     btn.textContent = t("btn_diag_copied");
-    appendLog(lang === "pt" ? "✓ Diagnóstico copiado para a área de transferência (sem dados pessoais)." : "✓ Diagnostics copied to clipboard (no personal data).");
-    setTimeout(() => {
-      btn.textContent = t("btn_copy_diag");
-    }, 2200);
+    setTimeout(() => { btn.textContent = t("btn_copy_diag"); }, 2000);
   } catch (err) {
-    appendLog(`✗ ${err}`);
+    appendLog(`✗ ${err}`, true);
   }
 });
 
-// Custom Game Mode Shortcut Recorder
+document.getElementById("btn-clear-log").addEventListener("click", () => {
+  document.getElementById("log-output").textContent = lang === "pt" ? "Pronto." : "Ready.";
+});
+
+/* Shortcut Recorder */
 function stopShortcutRecording() {
   isRecordingShortcut = false;
   const btn = document.getElementById("btn-change-shortcut");
@@ -686,30 +1139,20 @@ function stopShortcutRecording() {
 function keyEventToShortcut(e) {
   const ignore = new Set(["Control", "Shift", "Alt", "Meta", "AltGraph", "CapsLock", "NumLock"]);
   if (ignore.has(e.key)) return null;
-
   const parts = [];
   if (e.ctrlKey) parts.push("Ctrl");
   if (e.altKey) parts.push("Alt");
   if (e.shiftKey) parts.push("Shift");
   if (e.metaKey) parts.push("Meta");
-
-  let mainKey = e.key;
-  if (mainKey === " ") mainKey = "Space";
-  else if (mainKey.length === 1) mainKey = mainKey.toUpperCase();
-
+  let mainKey = e.key === " " ? "Space" : e.key.length === 1 ? e.key.toUpperCase() : e.key;
   const isFn = /^F([1-9]|1[0-2])$/i.test(mainKey) || mainKey === "Pause";
-  if (parts.length === 0 && !isFn) {
-    return null;
-  }
+  if (parts.length === 0 && !isFn) return null;
   parts.push(mainKey);
   return parts.join("+");
 }
 
 document.getElementById("btn-change-shortcut").addEventListener("click", () => {
-  if (isRecordingShortcut) {
-    stopShortcutRecording();
-    return;
-  }
+  if (isRecordingShortcut) { stopShortcutRecording(); return; }
   isRecordingShortcut = true;
   const btn = document.getElementById("btn-change-shortcut");
   btn.classList.add("btn-recording");
@@ -720,15 +1163,9 @@ window.addEventListener("keydown", (e) => {
   if (!isRecordingShortcut) return;
   e.preventDefault();
   e.stopPropagation();
-
-  if (e.key === "Escape") {
-    stopShortcutRecording();
-    return;
-  }
-
+  if (e.key === "Escape") { stopShortcutRecording(); return; }
   const combo = keyEventToShortcut(e);
   if (!combo) return;
-
   stopShortcutRecording();
   runAction("set_game_mode_shortcut", t("btn_change_shortcut"), { shortcut: combo });
 }, true);
@@ -738,7 +1175,16 @@ document.getElementById("btn-reset-shortcut").addEventListener("click", () => {
   runAction("set_game_mode_shortcut", t("btn_reset_shortcut"), { shortcut: "default" });
 });
 
-// Check updates immediately on open, every 15 minutes while open, and live VRAM every 4s
+/* Uninstall All Modal */
+const confirmDialog = document.getElementById("confirm-dialog");
+document.getElementById("btn-uninstall-all").addEventListener("click", () => confirmDialog.showModal());
+document.getElementById("btn-modal-cancel").addEventListener("click", () => confirmDialog.close());
+document.getElementById("btn-modal-confirm").addEventListener("click", () => {
+  confirmDialog.close();
+  runAction("uninstall_all_safe", t("btn_uninstall_all"));
+});
+
+/* Init */
 applyLang();
 refreshStatus().then(() => refreshUpdates(false));
 setInterval(refreshStatus, 4000);

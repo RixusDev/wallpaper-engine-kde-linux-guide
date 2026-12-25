@@ -1,5 +1,6 @@
 use crate::common::{
-    home_dir, qt_keycode_to_label, repo_dir, run_cmd, APP_VERSION, WE_PLUGIN_ID,
+    clamp_restore_delay, home_dir, parse_ignore_list, parse_vram_saved_record, qt_keycode_to_label,
+    repo_dir, run_cmd, APP_VERSION, WE_PLUGIN_ID,
 };
 use serde::Serialize;
 use std::fs;
@@ -18,7 +19,18 @@ pub struct SystemStatus {
     pub game_mode_active: bool,
     pub game_mode_shortcut: Option<String>,
     pub auto_game_mode_active: bool,
+    pub battery_mode_active: bool,
+    pub has_battery: bool,
+    pub minimize_to_tray: bool,
+    pub kconfig_update_warning: Option<String>,
     pub global_pause_active: bool,
+    pub wallpaper_fps: Option<u32>,
+    pub wallpaper_msaa_off: Option<bool>,
+    pub autogame_exceptions: Vec<String>,
+    pub autogame_restore_delay_sec: u32,
+    pub last_vram_saved_mb: Option<u64>,
+    pub last_vram_saved_at: Option<String>,
+    pub stale_game_mode_recovery: bool,
     pub vram_used_mb: Option<u64>,
     pub vram_total_mb: Option<u64>,
     pub gpu_busy_percent: Option<u64>,
@@ -231,6 +243,93 @@ pub fn is_auto_game_mode_active() -> bool {
         .unwrap_or(false)
 }
 
+fn read_wallpaper_fps_msaa() -> (Option<u32>, Option<bool>) {
+    let script = format!(
+        "var l=desktops();\
+         if(l.length>0){{\
+           l[0].currentConfigGroup=['Wallpaper','{}','General'];\
+           var fps=l[0].readConfig('Fps','');\
+           var msaa=l[0].readConfig('MsaaMode','');\
+           print(fps+'|'+msaa);\
+         }}",
+        WE_PLUGIN_ID
+    );
+    if let Ok(out) = run_cmd(
+        "qdbus6",
+        &[
+            "org.kde.plasmashell",
+            "/PlasmaShell",
+            "org.kde.PlasmaShell.evaluateScript",
+            &script,
+        ],
+    ) {
+        let mut parts = out.trim().splitn(2, '|');
+        let fps = parts.next().and_then(|s| s.trim().parse::<u32>().ok());
+        let msaa_off = parts
+            .next()
+            .and_then(|s| s.trim().parse::<u32>().ok())
+            .map(|m| m <= 1);
+        if fps.is_some() || msaa_off.is_some() {
+            return (fps, msaa_off);
+        }
+    }
+    let rc_path = home_dir().join(".config/plasma-org.kde.plasma.desktop-appletsrc");
+    if let Ok(raw) = fs::read_to_string(rc_path) {
+        let fps = raw
+            .lines()
+            .find_map(|l| l.strip_prefix("Fps=").and_then(|v| v.trim().parse::<u32>().ok()));
+        let msaa_off = raw
+            .lines()
+            .find_map(|l| l.strip_prefix("MsaaMode=").and_then(|v| v.trim().parse::<u32>().ok()))
+            .map(|m| m <= 1);
+        return (fps, msaa_off);
+    }
+    (None, None)
+}
+
+fn is_any_game_running_now() -> bool {
+    if let Ok(out) = run_cmd("pgrep", &["-af", "SteamLaunch[[:space:]]+AppId="]) {
+        if out
+            .lines()
+            .any(|l| !l.contains("AppId=431960") && !l.trim().is_empty())
+        {
+            return true;
+        }
+    }
+    if run_cmd("pgrep", &["-x", "gamescope"]).is_ok() {
+        return true;
+    }
+    if run_cmd("pgrep", &["-f", "(wine64-preloader|wine-preloader)"]).is_ok() {
+        return true;
+    }
+    false
+}
+
+fn has_laptop_battery() -> bool {
+    let Ok(entries) = fs::read_dir("/sys/class/power_supply") else {
+        return false;
+    };
+    entries
+        .flatten()
+        .any(|e| e.file_name().to_string_lossy().starts_with("BAT"))
+}
+
+pub fn check_kconfig_update_warning() -> Option<String> {
+    if let Ok(out) = run_cmd("pacman", &["-Qu", "kconfig"]) {
+        let line = out.lines().next().unwrap_or("").trim();
+        if !line.is_empty() {
+            return Some(line.to_string());
+        }
+    }
+    None
+}
+
+pub fn is_minimize_to_tray_enabled() -> bool {
+    fs::read_to_string(home_dir().join(".config/we-kde-helper/minimize-to-tray.txt"))
+        .map(|s| s.trim() == "1")
+        .unwrap_or(false)
+}
+
 pub fn get_system_status_sync() -> SystemStatus {
     let home = home_dir();
     let rdir = repo_dir();
@@ -248,6 +347,34 @@ pub fn get_system_status_sync() -> SystemStatus {
         None
     };
     let gpu = read_gpu_metrics();
+    let game_mode_active = is_game_mode_active();
+    let (wallpaper_fps, wallpaper_msaa_off) = read_wallpaper_fps_msaa();
+
+    let cfg_dir = home.join(".config/we-kde-helper");
+    let autogame_exceptions = fs::read_to_string(cfg_dir.join("autogame-ignore.txt"))
+        .map(|s| parse_ignore_list(&s))
+        .unwrap_or_default();
+    let autogame_restore_delay_sec = fs::read_to_string(cfg_dir.join("autogame-delay.txt"))
+        .ok()
+        .and_then(|s| s.trim().parse::<u32>().ok())
+        .map(clamp_restore_delay)
+        .unwrap_or(5);
+
+    let state_dir = home.join(".local/state/we-kde-helper");
+    let (last_vram_saved_mb, last_vram_saved_at) =
+        fs::read_to_string(state_dir.join("last-vram-saved.txt"))
+            .map(|s| parse_vram_saved_record(&s))
+            .unwrap_or((None, None));
+    let state_file_exists = state_dir.join("game-mode-state.txt").exists();
+    let auto_game_mode_active = is_auto_game_mode_active();
+    let battery_mode_active = fs::read_to_string(cfg_dir.join("battery-mode.txt"))
+        .map(|s| s.trim() == "1")
+        .unwrap_or(false);
+    let has_battery = has_laptop_battery();
+    let minimize_to_tray = is_minimize_to_tray_enabled();
+    let kconfig_update_warning = check_kconfig_update_warning();
+    let stale_game_mode_recovery =
+        state_file_exists && game_mode_active && !is_any_game_running_now();
 
     SystemStatus {
         app_version: APP_VERSION.to_string(),
@@ -258,10 +385,21 @@ pub fn get_system_status_sync() -> SystemStatus {
         plugin_source,
         lc_numeric_active,
         game_mode_installed,
-        game_mode_active: is_game_mode_active(),
+        game_mode_active,
         game_mode_shortcut,
-        auto_game_mode_active: is_auto_game_mode_active(),
+        auto_game_mode_active,
+        battery_mode_active,
+        has_battery,
+        minimize_to_tray,
+        kconfig_update_warning,
         global_pause_active: is_global_pause_active(),
+        wallpaper_fps,
+        wallpaper_msaa_off,
+        autogame_exceptions,
+        autogame_restore_delay_sec,
+        last_vram_saved_mb,
+        last_vram_saved_at,
+        stale_game_mode_recovery,
         vram_used_mb: gpu.vram_used_mb,
         vram_total_mb: gpu.vram_total_mb,
         gpu_busy_percent: gpu.gpu_busy_percent,
@@ -317,7 +455,11 @@ pub fn generate_diagnostics_sync() -> String {
          - **Local Repo:** {}\n\
          - **LC_NUMERIC=C Fix:** {}\n\
          - **Global Fullscreen Pause:** {}\n\
-         - **Auto Game Mode:** {}\n\
+         - **Auto Game Mode:** {} (Restore delay: {}s, Exceptions: {})\n\
+         - **Battery Mode:** {} (Battery detected: {})\n\
+         - **Minimize to Tray:** {}\n\
+         - **Wallpaper Preset:** FPS={}, MSAA={}\n\
+         - **Last Measured VRAM Saved:** {}\n\
          - **Game Mode:** {} (Active: {}, Shortcut: {})\n",
         status.app_version,
         distro,
@@ -331,6 +473,18 @@ pub fn generate_diagnostics_sync() -> String {
         if status.lc_numeric_active { "Enabled" } else { "Disabled" },
         if status.global_pause_active { "Enabled" } else { "Disabled" },
         if status.auto_game_mode_active { "Enabled" } else { "Disabled" },
+        status.autogame_restore_delay_sec,
+        status.autogame_exceptions.len(),
+        if status.battery_mode_active { "Enabled" } else { "Disabled" },
+        if status.has_battery { "Yes" } else { "No" },
+        if status.minimize_to_tray { "Enabled" } else { "Disabled" },
+        status.wallpaper_fps.map(|f| f.to_string()).unwrap_or_else(|| "default".to_string()),
+        match status.wallpaper_msaa_off {
+            Some(true) => "Off",
+            Some(false) => "On",
+            None => "default",
+        },
+        status.last_vram_saved_mb.map(|m| format!("{} MB", m)).unwrap_or_else(|| "N/A".to_string()),
         if status.game_mode_installed { "Installed" } else { "Not installed" },
         if status.game_mode_active { "Yes" } else { "No" },
         status.game_mode_shortcut.as_deref().unwrap_or("None"),

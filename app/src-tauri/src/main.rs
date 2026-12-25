@@ -9,6 +9,9 @@ mod update;
 
 use common::ActionResult;
 use status::SystemStatus;
+use tauri::menu::{MenuBuilder, MenuItemBuilder};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{Manager, WindowEvent};
 use update::UpdateStatus;
 
 async fn spawn_action<F>(f: F) -> ActionResult
@@ -88,6 +91,46 @@ async fn set_auto_game_mode(enable: bool) -> ActionResult {
 }
 
 #[tauri::command]
+async fn apply_gamer_preset(fps: u32, msaa_off: bool) -> ActionResult {
+    spawn_action(move || actions::apply_gamer_preset_sync(fps, msaa_off)).await
+}
+
+#[tauri::command]
+async fn save_autogame_settings(
+    exceptions: Vec<String>,
+    restore_delay_sec: u32,
+) -> ActionResult {
+    spawn_action(move || actions::save_autogame_settings_sync(exceptions, restore_delay_sec)).await
+}
+
+#[tauri::command]
+async fn restore_game_mode() -> ActionResult {
+    spawn_action(actions::restore_game_mode_sync).await
+}
+
+#[tauri::command]
+async fn set_battery_mode(enable: bool) -> ActionResult {
+    spawn_action(move || actions::set_battery_mode_sync(enable)).await
+}
+
+#[tauri::command]
+async fn set_minimize_to_tray(enable: bool) -> ActionResult {
+    spawn_action(move || actions::set_minimize_to_tray_sync(enable)).await
+}
+
+#[tauri::command]
+async fn get_autogame_logs() -> ActionResult {
+    spawn_action(actions::get_autogame_logs_sync).await
+}
+
+#[tauri::command]
+async fn run_vram_benchmark() -> Result<actions::VramBenchmarkResult, String> {
+    tauri::async_runtime::spawn_blocking(actions::run_vram_benchmark_sync)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 async fn toggle_game_mode() -> ActionResult {
     spawn_action(actions::toggle_game_mode_sync).await
 }
@@ -130,6 +173,65 @@ async fn open_url(url: String) -> ActionResult {
 fn main() {
     desktop::ensure_desktop_shortcut();
     tauri::Builder::default()
+        .setup(|app| {
+            let show_item = MenuItemBuilder::with_id("show", "Abrir / Open").build(app)?;
+            let toggle_gm =
+                MenuItemBuilder::with_id("toggle_gm", "Alternar Modo Jogo / Toggle Game Mode")
+                    .build(app)?;
+            let quit_item = MenuItemBuilder::with_id("quit", "Sair / Quit").build(app)?;
+
+            let menu = MenuBuilder::new(app)
+                .items(&[&show_item, &toggle_gm, &quit_item])
+                .build()?;
+
+            let mut tray = TrayIconBuilder::new()
+                .menu(&menu)
+                .tooltip("Wallpaper Engine KDE Helper")
+                .on_menu_event(|app, event| match event.id().as_ref() {
+                    "show" => {
+                        if let Some(win) = app.get_webview_window("main") {
+                            let _ = win.show();
+                            let _ = win.unminimize();
+                            let _ = win.set_focus();
+                        }
+                    }
+                    "toggle_gm" => {
+                        tauri::async_runtime::spawn_blocking(actions::toggle_game_mode_sync);
+                    }
+                    "quit" => {
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        if let Some(win) = tray.app_handle().get_webview_window("main") {
+                            let _ = win.show();
+                            let _ = win.unminimize();
+                            let _ = win.set_focus();
+                        }
+                    }
+                });
+
+            if let Some(icon) = app.default_window_icon() {
+                tray = tray.icon(icon.clone());
+            }
+            let _ = tray.build(app)?;
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if status::is_minimize_to_tray_enabled() {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             get_system_status,
             generate_diagnostics,
@@ -144,6 +246,13 @@ fn main() {
             install_game_mode,
             set_game_mode_shortcut,
             set_auto_game_mode,
+            set_battery_mode,
+            set_minimize_to_tray,
+            get_autogame_logs,
+            run_vram_benchmark,
+            apply_gamer_preset,
+            save_autogame_settings,
+            restore_game_mode,
             uninstall_game_mode,
             toggle_game_mode,
             set_global_pause,

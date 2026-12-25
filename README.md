@@ -1,6 +1,6 @@
 # Wallpaper Engine on Linux (KDE Plasma 6) — Optimization Guide & Game Mode
 
-🇧🇷 **[Versão em Português (README.pt-BR.md)](README.pt-BR.md)**
+🇧🇷 **[Versão em Português (README.pt-BR.md)](README.pt-BR.md)** · 🇪🇸 **[Versión en Español (README.es.md)](README.es.md)**
 
 > **Transparency / AI Disclosure:**  
 > This guide, the Bash scripts, and the **Tauri v2 (Rust + HTML/CSS/JS) desktop app** (`app/`) in this repository were built with **AI assistance** during real-world troubleshooting and testing on a **CachyOS / Arch Linux + KDE Plasma 6 (Wayland) + AMD RX 7600 (8 GB)** desktop. Everything here was tested on a real machine, the scripts are short and readable, and releases include SHA-256 checksums.  
@@ -22,22 +22,21 @@
 
 ## Desktop App (Recommended)
 
-This repository includes **Wallpaper Engine KDE Helper** (`app/`), a lightweight native Linux desktop app built with **Tauri v2 (Rust + HTML/CSS/JS)** to make installation, configuration, and updates 1-click:
+This repository includes **Wallpaper Engine KDE Helper** (`app/`), a lightweight native Linux desktop app built with **Tauri v2 (Rust + HTML/CSS/JS)** organized into **4 clean tabs** (**Home**, **Gamer**, **Updates**, **Maintenance**) in **English, Portuguese, and Spanish**:
 
-- **Automatic updates & safe multi-update**: checks for updates to the **Git repository**, **KDE plugin**, and **App itself** on launch and every 15 minutes, with a 1-click **Update All (Safe Order)** button when multiple updates are pending.
-- **Live dashboard & GPU/VRAM monitor**: top status cards (App Version, KDE Plugin, Local Repo) and a dedicated live GPU/VRAM bar (AMD sysfs + NVIDIA `nvidia-smi` support).
-- **Controls (ON/OFF Switches)**:
-  - **Automatic Game Mode**: lightweight `systemd --user` background watcher (`we-kde-autogame.service`) that detects Steam/Proton (ignoring Wallpaper Engine `AppId=431960`), Gamescope, Wine/Lutris/Heroic, and Feral GameMode games to toggle Game Mode automatically (locking manual control while active).
-  - **Manual Game Mode**: instantly toggles wallpapers per monitor without restarting Plasma.
-  - **Global Fullscreen Pause (Multi-monitor)**: toggles `PauseFilterByScreen=false` (`PauseMode=2`) directly from the app.
-- **Custom Game Mode shortcut & diagnostics**: record any custom global shortcut directly inside the app, copy a sanitized Markdown diagnostics report for bug reports, and uninstall individually or safely remove everything.
-- **Automatic bilingual UI (EN / PT-BR)**: detects system language on first launch and remembers your choice. See [CHANGELOG.md](CHANGELOG.md) for full release history.
+- **Home tab**: one-sentence status summary, live **GPU / VRAM Monitor** (AMD sysfs + NVIDIA `nvidia-smi`), 1-click **Game Mode** hero button, last measured VRAM savings, and guided onboarding if anything is missing.
+- **Gamer tab**:
+  - **Automatic Game Mode** (`we-kde-autogame.service`, `systemd --user`) with collapsible **Advanced** settings (configurable restore delay `0s`–`30s` and process/AppId exceptions list).
+  - **Manual Game Mode** (per-monitor state preservation; locked while Auto Mode is ON), **Laptop Battery Mode**, **Global Fullscreen Pause**, and **FPS/MSAA Optimization Preset** (`15 / 30 / 60 FPS` + `MSAA Off`).
+  - **Visual VRAM Savings Benchmark (~3s)**: takes the median of 3 readings before and after Game Mode, guarantees wallpaper restoration even on error, shows proportional before/after bars + hero MB freed (`%` of total GPU VRAM), and includes **Copy result**.
+- **Updates tab**: numeric tab badge when updates are pending, `kconfig` / KDE Frameworks compatibility warning before updating the plugin, and **Update All (Safe Order)**.
+- **Maintenance tab**: `LC_NUMERIC=C` fix, custom global Game Mode shortcut recorder, optional **Minimize to System Tray on Close** (OFF by default = 0 MB RAM when closed), shader cache cleanup, quick tips, collapsible Activity Log + **Auto Service Logs** + **Copy Diagnostics**, and organized **Safe Uninstall** (Steam wallpapers are never touched). See [CHANGELOG.md](CHANGELOG.md).
 
-#### Screenshots (sample data — v1.2.0)
+#### Screenshots (sample data — v1.3.0)
 
-| Overview & Auto Game Mode (EN) | Multiple Updates Banner (EN) | Interface in Portuguese (PT-BR) |
+| Home Tab (EN) | Gamer Tab & VRAM Benchmark (EN) | Interface in PT-BR / ES |
 | :---: | :---: | :---: |
-| ![Overview EN](docs/screenshots/app-en-overview.webp) | ![Updates EN](docs/screenshots/app-en-updates.webp) | ![Interface PT-BR](docs/screenshots/app-pt-br.webp) |
+| ![Home Tab EN](docs/screenshots/app-en-home.webp) | ![Gamer Tab EN](docs/screenshots/app-en-gamer.webp) | ![Interface PT-BR](docs/screenshots/app-pt-br.webp) |
 
 ### Quick install (1 command)
 Install the binary (with **mandatory fail-closed SHA-256 verification** against `SHA256SUMS.txt`), icon, and KDE menu shortcut in one step:
@@ -154,6 +153,32 @@ If the app closes immediately on launch with `FileNotFoundError: .../icudt68.dll
   1. **Stale local copy overriding `/usr/share`**: if you previously installed the plugin manually in `~/.local/share/plasma/wallpapers/com.github.captsilver.wallpaperEngineKde` (or the old `catsout` fork), remove that folder so Plasma loads the updated system package, then run `systemctl --user restart plasma-plasmashell.service`.
   2. **Outdated KDE Frameworks (`kconfig` missing symbol like `KConfig::syncNow`)**: update your system first (`sudo pacman -Syu`) before installing the prebuilt `.pkg.tar.zst`, or build `v1.5.4+` from source on your machine.
 - **Audio visualizer renders as a solid white rectangle**: check `journalctl --user -u plasma-plasmashell -n 50 --no-pager | grep -iE "glslang|shader|ERROR"`. If you see `'[]' : scalar integer expression required`, a custom Workshop shader is indexing an array with a `float` (accepted by HLSL on Windows, rejected by `glslang` on Linux unless cast with `int(...)`).
+
+---
+
+## Steam Launch Options (Alternative to Auto Game Mode)
+
+If you prefer triggering Game Mode only for specific Steam games instead of running the background watcher, add this to any game's **Properties → Launch Options** in Steam:
+```bash
+~/.local/bin/wallpaper-game-mode.sh on && %command%; ~/.local/bin/wallpaper-game-mode.sh off
+```
+
+---
+
+## Compatibility Matrix
+
+Only verified reports are listed below. Tested a different distro or GPU (especially **NVIDIA** or **Intel**)? Click **Copy Diagnostics** in the app and open an issue so we can add your setup!
+
+| Distro | Desktop / Session | GPU | Status | Notes |
+|---|---|---|---|---|
+| **CachyOS / Arch Linux** | KDE Plasma 6 (Wayland) | AMD Radeon RX 7600 (8 GB) | ✅ Verified | Full support (native plugin, Game Mode, Auto Game Mode, live VRAM) |
+| Other distros / NVIDIA / Intel | KDE Plasma 6 | NVIDIA / Intel | 🧪 Community reports welcome | `nvidia-smi` VRAM fallback included; plugin package install uses `pacman` on Arch-based distros |
+
+---
+
+## Alternatives
+
+This Helper is designed for users who want to keep using the **native KDE Plasma 6 wallpaper plugin (`CaptSilver`)** inside KDE's Desktop Settings. If you prefer a standalone wallpaper manager outside `plasmashell` (or use GNOME, Hyprland, Niri, COSMIC, or Sway), check out **[Waywallen](https://github.com/waywallen/waywallen)** + **[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine)**.
 
 ---
 

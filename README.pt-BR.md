@@ -1,6 +1,6 @@
 # Wallpaper Engine no Linux (KDE Plasma 6) — Guia de Otimização & Modo Jogo
 
-🇺🇸 **[English version (README.md)](README.md)**
+🇺🇸 **[English version (README.md)](README.md)** · 🇪🇸 **[Versión en Español (README.es.md)](README.es.md)**
 
 > **Transparência / Aviso de uso de IA:**  
 > Este guia, os scripts em Bash e o **aplicativo desktop Tauri v2 (Rust + HTML/CSS/JS)** (`app/`) deste repositório foram criados com **assistência de IA** durante testes e diagnósticos reais em um PC com **CachyOS / Arch Linux + KDE Plasma 6 (Wayland) + AMD RX 7600 (8 GB)**. Tudo aqui foi testado na prática, o código-fonte é aberto e legível, e as Releases incluem checksum SHA-256.  
@@ -22,22 +22,21 @@
 
 ## Aplicativo Desktop (Recomendado)
 
-Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicativo nativo leve para Linux feito em **Tauri v2 (Rust + HTML/CSS/JS)** para facilitar a instalação, configuração e manutenção com 1 clique:
+Este repositório inclui o **Wallpaper Engine KDE Helper** (`app/`), um aplicativo nativo leve para Linux feito em **Tauri v2 (Rust + HTML/CSS/JS)**, organizado em **4 abas claras** (**Início**, **Gamer**, **Atualizações**, **Manutenção**) em **Português, Inglês e Espanhol**:
 
-- **Atualizações automáticas e em ordem segura:** verifica atualizações do **repositório Git**, do **plugin KDE** e do **próprio aplicativo** ao abrir e a cada 15 minutos, com botão **Atualizar Tudo (Ordem Segura)** quando houver múltiplas atualizações.
-- **Painel ao vivo + Monitor de GPU/VRAM:** cards de status no topo (Versão do App, Plugin KDE, Repositório Local) e barra separada de GPU/VRAM em tempo real (AMD sysfs + fallback NVIDIA `nvidia-smi`).
-- **Controles (Ativar / Desativar):**
-  - **Modo Jogo Automático:** serviço leve em segundo plano (`we-kde-autogame.service`, `systemd --user`) que detecta jogos Steam/Proton (ignorando o `AppId=431960` do próprio Wallpaper Engine), Gamescope, Wine/Lutris/Heroic e Feral GameMode, ativando/desativando o Modo Jogo sozinho (e bloqueando o controle manual enquanto ligado).
-  - **Modo Jogo Manual:** alterna instantaneamente os wallpapers por monitor (preservando a configuração de cada tela) sem reiniciar o Plasma.
-  - **Pausa Global em Tela Cheia (Multi-monitor):** ativa/desativa `PauseFilterByScreen=false` (`PauseMode=2`) direto pelo app.
-- **Atalho personalizado e diagnóstico:** grave qualquer atalho global para o Modo Jogo direto na interface, copie um relatório de diagnóstico sanitizado (sem dados pessoais) para issues e desinstale itens separadamente ou tudo de forma segura.
-- **Idioma automático (PT-BR / EN):** detecta o idioma do sistema na primeira abertura e salva sua escolha. Veja o histórico completo em [CHANGELOG.md](CHANGELOG.md).
+- **Aba Início:** resumo em 1 frase (*"Tudo certo"*), **Monitor de GPU / VRAM** ao vivo (AMD sysfs + fallback NVIDIA `nvidia-smi`), botão grande do **Modo Jogo**, última economia medida e primeiros passos guiados se faltar algo.
+- **Aba Gamer:**
+  - **Modo Jogo Automático** (`we-kde-autogame.service`, `systemd --user`) com **Avançado recolhido** (atraso configurável `0s`–`30s` e lista de exceções por AppId/processo).
+  - **Modo Jogo Manual** (preserva cada monitor; travado enquanto o Automático estiver ligado), **Modo Bateria (Notebooks)**, **Pausa Global em Tela Cheia** e **Perfil FPS/MSAA** (`15 / 30 / 60 FPS` + `MSAA Desligado`).
+  - **Teste visual de Economia de VRAM (~3s):** usa a mediana de 3 leituras antes e depois do Modo Jogo, restaura os wallpapers mesmo em erro, mostra barras proporcionais antes/depois + número-herói (`%` da GPU total) e botão **Copiar resultado**.
+- **Aba Atualizações:** badge numérico quando houver novidade, aviso de compatibilidade do `kconfig`/KDE Frameworks antes de atualizar o plugin e botão **Atualizar Tudo (Ordem Segura)**.
+- **Aba Manutenção:** Fix `LC_NUMERIC=C`, gravador de atalho global, **Manter na Bandeja ao Fechar** (opcional, desligado por padrão = 0 MB RAM ao fechar), limpeza de cache, dicas rápidas, Log recolhido + **Log do Automático** + **Copiar Diagnóstico** e **Desinstalação segura** em 3 grupos (seus wallpapers do Steam nunca são apagados). Veja o [CHANGELOG.md](CHANGELOG.md).
 
-#### Capturas de tela (dados de exemplo — v1.2.0)
+#### Capturas de tela (dados de exemplo — v1.3.0)
 
-| Visão Geral em Português (PT-BR) | Visão Geral & Modo Automático (EN) | Alertas de Atualização (EN) |
+| Aba Gamer & Teste de VRAM (PT-BR) | Aba Início (EN) | Interface em Espanhol (ES) |
 | :---: | :---: | :---: |
-| ![Interface em Português](docs/screenshots/app-pt-br.webp) | ![Visão Geral em Inglês](docs/screenshots/app-en-overview.webp) | ![Alertas de atualização](docs/screenshots/app-en-updates.webp) |
+| ![Aba Gamer PT-BR](docs/screenshots/app-pt-br.webp) | ![Aba Início EN](docs/screenshots/app-en-home.webp) | ![Interface em Espanhol](docs/screenshots/app-es.webp) |
 
 ### Instalação rápida (1 comando)
 Instala o binário (com **verificação SHA-256 obrigatória** via `SHA256SUMS.txt`), o ícone e o atalho no menu do KDE com um único comando:
@@ -171,6 +170,32 @@ Alguns wallpapers da Oficina usam shaders customizados com índice `float` em ar
   journalctl --user -u plasma-plasmashell -n 50 --no-pager | grep -iE "glslang|shader|ERROR"
   ```
 - Se aparecer `'[]' : scalar integer expression required`, o problema é esse shader específico do wallpaper (pode desativar o visualizador nas propriedades do wallpaper ou corrigir o cast para `int(...)` no shader).
+
+---
+
+## Opções de Inicialização da Steam (Alternativa ao Modo Jogo Automático)
+
+Se você preferir ativar o Modo Jogo apenas em jogos específicos da Steam em vez de deixar o serviço automático rodando, adicione nas **Propriedades do Jogo → Opções de Inicialização**:
+```bash
+~/.local/bin/wallpaper-game-mode.sh on && %command%; ~/.local/bin/wallpaper-game-mode.sh off
+```
+
+---
+
+## Tabela de Compatibilidade
+
+Apenas relatos verificados entram nesta tabela. Testou em outra distro ou GPU (especialmente **NVIDIA** ou **Intel**)? Clique em **Copiar Diagnóstico** no app e abra uma issue para adicionarmos aqui!
+
+| Distro | Desktop / Sessão | GPU | Status | Observações |
+|---|---|---|---|---|
+| **CachyOS / Arch Linux** | KDE Plasma 6 (Wayland) | AMD Radeon RX 7600 (8 GB) | ✅ Verificado | Suporte completo (plugin nativo, Modo Jogo, Automático, VRAM ao vivo) |
+| Outras distros / NVIDIA / Intel | KDE Plasma 6 | NVIDIA / Intel | 🧪 Relatos bem-vindos | Fallback de VRAM via `nvidia-smi` incluído; instalação automática do plugin usa `pacman` (base Arch) |
+
+---
+
+## Alternativas
+
+Este Helper é voltado para quem quer continuar usando o **plugin nativo do KDE Plasma 6 (`CaptSilver`)** integrado às configurações da área de trabalho. Se você preferir um gerenciador independente fora do `plasmashell` (ou usa GNOME, Hyprland, Niri, COSMIC ou Sway), confira o **[Waywallen](https://github.com/waywallen/waywallen)** + **[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine)**.
 
 ---
 

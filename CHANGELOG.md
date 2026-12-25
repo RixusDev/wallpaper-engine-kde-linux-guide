@@ -2,6 +2,23 @@
 
 All notable changes to **Wallpaper Engine KDE Helper** and the accompanying scripts are documented here.
 
+## [1.3.0] - 2026-12-25
+
+### Added
+- **Unified Gamer Section**: replaces the old Controls panel with a single dedicated **Gamer Section** (no duplicate switches), housing Auto Game Mode, Manual Game Mode, Global Fullscreen Pause, and the new FPS/MSAA Optimization Preset.
+- **Gamer Optimization Preset (FPS & MSAA)**: configure wallpaper FPS (`15` / `30` / `60`) and toggle **MSAA Off** directly from the app in 1 click.
+- **Auto Game Mode Exceptions & Restore Delay**: configure ignored process names / Steam AppIds (`~/.config/we-kde-helper/autogame-ignore.txt`) and a configurable restore delay (`0s`–`30s`, default `5s`) so game launchers that briefly close before starting the game do not flicker wallpapers.
+- **Stale Game Mode Recovery**: detects if `game-mode-state.txt` was left active after a crash or forced reboot with no game running, and offers a 1-click **Restore Wallpapers** banner.
+- **VRAM Savings Benchmark (~3s)**: controlled 1-click test in the Gamer section that takes the median of 3 VRAM readings before and after Game Mode, guarantees wallpaper restoration via RAII guard even on error, and displays exact MB saved plus percentage of total GPU VRAM.
+- **Last Measured VRAM Saved**: `scripts/wallpaper-game-mode.sh` measures VRAM freed after enabling Game Mode (ignoring invalid/negative deltas) and displays it in the Gamer section.
+- **Spanish UI (`es`) + i18n Key-Parity Check**: full neutral Spanish translation alongside PT-BR and EN, with automatic locale detection and a CI check enforcing identical keys across all 3 languages.
+- **System Tray Icon & Optional Minimize-to-Tray**: native KDE Plasma 6 system tray icon (Show, Toggle Game Mode, Quit) with an opt-in **Minimize to Tray on Close** toggle (OFF by default so closing exits completely with 0 MB RAM).
+- **Laptop Battery Mode**: pauses animated wallpapers automatically when running on battery (`/sys/class/power_supply/BAT*/status == Discharging`) and restores them when plugged back in.
+- **KDE Plugin Compatibility Check**: checks for pending `kconfig` / KDE Frameworks updates via `pacman -Qu kconfig` before installing a new `.pkg.tar.zst` to prevent blank settings screens.
+- **Auto Game Mode Service Logs**: 1-click **Auto Service Logs** button in the Activity Log header displaying recent `journalctl --user -u we-kde-autogame.service` entries.
+- **Recommendations & Tips + Reorganized Uninstall**: added a quick-guide Tips section and split Uninstall into **Optional items**, **Core system plugin**, and **Complete safe removal**.
+- **Documentation upgrades**: added **Alternatives** note (Waywallen + open-wallpaper-engine), **Steam Launch Options** tip, and a **Compatibility Matrix** to both READMEs.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added

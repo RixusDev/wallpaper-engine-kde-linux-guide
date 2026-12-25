@@ -1,10 +1,15 @@
 use crate::common::{
-    home_dir, repo_dir, restart_plasmashell, run_cmd, shortcut_to_qt_keycodes, ActionResult,
-    WE_PLUGIN_ID,
+    clamp_restore_delay, home_dir, median_u64, repo_dir, restart_plasmashell, run_cmd,
+    shortcut_to_qt_keycodes, ActionResult, WE_PLUGIN_ID,
 };
+use crate::status::{is_game_mode_active, read_gpu_metrics};
 use crate::update::update_repository_sync;
+use serde::Serialize;
 use std::fs;
+use std::path::PathBuf;
 use std::process::Command;
+use std::thread;
+use std::time::Duration;
 
 const GAME_MODE_SCRIPT: &str = include_str!("../../../scripts/wallpaper-game-mode.sh");
 const AUTO_GAME_SCRIPT: &str = include_str!("../../../scripts/we-kde-autogame.sh");
@@ -296,6 +301,393 @@ pub fn set_auto_game_mode_sync(enable: bool) -> ActionResult {
                 }
             }
         }
+    }
+}
+
+pub fn apply_gamer_preset_sync(fps: u32, msaa_off: bool) -> ActionResult {
+    let valid_fps = match fps {
+        15 | 30 | 60 => fps,
+        _ => {
+            return ActionResult::err(
+                "Valor de FPS inválido (use 15, 30 ou 60).",
+                "Invalid FPS value (use 15, 30, or 60).",
+                fps.to_string(),
+            );
+        }
+    };
+    let msaa_mode = if msaa_off { 1 } else { 2 };
+    let script = format!(
+        "var l=desktops();\
+         for(var i=0;i<l.length;i++){{\
+           l[i].currentConfigGroup=['Wallpaper','{}','General'];\
+           l[i].writeConfig('Fps', {});\
+           l[i].writeConfig('MsaaMode', {});\
+           l[i].reloadConfig();\
+         }}\
+         print('ok');",
+        WE_PLUGIN_ID, valid_fps, msaa_mode
+    );
+
+    match run_cmd(
+        "qdbus6",
+        &[
+            "org.kde.plasmashell",
+            "/PlasmaShell",
+            "org.kde.PlasmaShell.evaluateScript",
+            &script,
+        ],
+    ) {
+        Ok(_) => {
+            let _ = restart_plasmashell();
+            ActionResult::ok(
+                format!(
+                    "Otimização Gamer aplicada (FPS={}, MSAA={}) e Plasma recarregado!",
+                    valid_fps,
+                    if msaa_off { "Desligado" } else { "Ligado" }
+                ),
+                format!(
+                    "Gamer optimization applied (FPS={}, MSAA={}) and Plasma reloaded!",
+                    valid_fps,
+                    if msaa_off { "Off" } else { "On" }
+                ),
+                format!("Fps={}, MsaaMode={}", valid_fps, msaa_mode),
+            )
+        }
+        Err(e) => ActionResult::err(
+            "Erro ao aplicar perfil de FPS/MSAA via qdbus6.",
+            "Failed to apply FPS/MSAA preset via qdbus6.",
+            e,
+        ),
+    }
+}
+
+pub fn save_autogame_settings_sync(
+    exceptions: Vec<String>,
+    restore_delay_sec: u32,
+) -> ActionResult {
+    let cfg_dir = home_dir().join(".config/we-kde-helper");
+    if let Err(e) = fs::create_dir_all(&cfg_dir) {
+        return ActionResult::err(
+            "Erro ao criar diretório ~/.config/we-kde-helper.",
+            "Failed to create ~/.config/we-kde-helper directory.",
+            e.to_string(),
+        );
+    }
+
+    let delay = clamp_restore_delay(restore_delay_sec);
+    let cleaned: Vec<String> = exceptions
+        .into_iter()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty() && !s.contains('\n'))
+        .collect();
+
+    let ignore_content = if cleaned.is_empty() {
+        "# Process names or Steam AppIds ignored by Auto Game Mode (431960 is always ignored)\n"
+            .to_string()
+    } else {
+        format!(
+            "# Process names or Steam AppIds ignored by Auto Game Mode (431960 is always ignored)\n{}\n",
+            cleaned.join("\n")
+        )
+    };
+
+    if let Err(e) = fs::write(cfg_dir.join("autogame-ignore.txt"), ignore_content) {
+        return ActionResult::err(
+            "Erro ao salvar lista de exceções.",
+            "Failed to save exceptions list.",
+            e.to_string(),
+        );
+    }
+    if let Err(e) = fs::write(cfg_dir.join("autogame-delay.txt"), format!("{}\n", delay)) {
+        return ActionResult::err(
+            "Erro ao salvar atraso de restauração.",
+            "Failed to save restore delay.",
+            e.to_string(),
+        );
+    }
+
+    ActionResult::ok(
+        format!(
+            "Preferências do Modo Automático salvas (atraso: {}s, exceções: {}).",
+            delay,
+            cleaned.len()
+        ),
+        format!(
+            "Auto Game Mode settings saved (delay: {}s, exceptions: {}).",
+            delay,
+            cleaned.len()
+        ),
+        format!("delay={}s | exceptions={}", delay, cleaned.join(", ")),
+    )
+}
+
+pub fn restore_game_mode_sync() -> ActionResult {
+    let script = home_dir().join(".local/bin/wallpaper-game-mode.sh");
+    if !script.exists() {
+        return ActionResult::err(
+            "Script do Modo Jogo não encontrado.",
+            "Game Mode script not found.",
+            String::new(),
+        );
+    }
+    match run_cmd("bash", &[&script.to_string_lossy(), "off"]) {
+        Ok(out) => ActionResult::ok(
+            "Wallpapers restaurados com sucesso!",
+            "Wallpapers restored successfully!",
+            out,
+        ),
+        Err(e) => ActionResult::err(
+            "Erro ao restaurar wallpapers.",
+            "Failed to restore wallpapers.",
+            e,
+        ),
+    }
+}
+
+pub fn set_battery_mode_sync(enable: bool) -> ActionResult {
+    let cfg_dir = home_dir().join(".config/we-kde-helper");
+    if let Err(e) = fs::create_dir_all(&cfg_dir) {
+        return ActionResult::err(
+            "Erro ao criar ~/.config/we-kde-helper.",
+            "Failed to create ~/.config/we-kde-helper.",
+            e.to_string(),
+        );
+    }
+    let val = if enable { "1\n" } else { "0\n" };
+    if let Err(e) = fs::write(cfg_dir.join("battery-mode.txt"), val) {
+        return ActionResult::err(
+            "Erro ao salvar configuração do Modo Bateria.",
+            "Failed to save Battery Mode setting.",
+            e.to_string(),
+        );
+    }
+    if enable {
+        let active = run_cmd("systemctl", &["--user", "is-active", "we-kde-autogame.service"])
+            .map(|s| s.trim() == "active")
+            .unwrap_or(false);
+        if !active {
+            let start = set_auto_game_mode_sync(true);
+            if !start.ok {
+                return start;
+            }
+        }
+        ActionResult::ok(
+            "Modo Bateria ativado! Fora da tomada, os wallpapers serão pausados automaticamente.",
+            "Battery Mode enabled! When unplugged, wallpapers will switch to static automatically.",
+            "battery-mode=1",
+        )
+    } else {
+        ActionResult::ok(
+            "Modo Bateria desativado.",
+            "Battery Mode disabled.",
+            "battery-mode=0",
+        )
+    }
+}
+
+pub fn set_minimize_to_tray_sync(enable: bool) -> ActionResult {
+    let cfg_dir = home_dir().join(".config/we-kde-helper");
+    if let Err(e) = fs::create_dir_all(&cfg_dir) {
+        return ActionResult::err(
+            "Erro ao criar ~/.config/we-kde-helper.",
+            "Failed to create ~/.config/we-kde-helper.",
+            e.to_string(),
+        );
+    }
+    let val = if enable { "1\n" } else { "0\n" };
+    if let Err(e) = fs::write(cfg_dir.join("minimize-to-tray.txt"), val) {
+        return ActionResult::err(
+            "Erro ao salvar preferência da bandeja.",
+            "Failed to save tray preference.",
+            e.to_string(),
+        );
+    }
+    if enable {
+        ActionResult::ok(
+            "Manter na bandeja ao fechar ativado! Ao clicar no X, o app fica no ícone da bandeja.",
+            "Minimize to tray enabled! Closing the window hides it to the system tray.",
+            "minimize-to-tray=1",
+        )
+    } else {
+        ActionResult::ok(
+            "Manter na bandeja desativado. Ao fechar a janela, o aplicativo encerra completamente (0 MB RAM).",
+            "Minimize to tray disabled. Closing the window fully exits the app (0 MB RAM).",
+            "minimize-to-tray=0",
+        )
+    }
+}
+
+#[derive(Serialize)]
+pub struct VramBenchmarkResult {
+    pub ok: bool,
+    pub before_mb: u64,
+    pub after_mb: u64,
+    pub saved_mb: u64,
+    pub total_mb: Option<u64>,
+    pub pct_of_total_gpu: Option<f64>,
+    pub message: String,
+    pub message_en: String,
+}
+
+struct RestoreWallpapersGuard {
+    script: PathBuf,
+    armed: bool,
+}
+
+impl Drop for RestoreWallpapersGuard {
+    fn drop(&mut self) {
+        if self.armed {
+            let _ = run_cmd("bash", &[&self.script.to_string_lossy(), "off"]);
+        }
+    }
+}
+
+fn sample_vram_median(samples: usize, gap_ms: u64) -> Option<(u64, Option<u64>)> {
+    let mut readings = Vec::with_capacity(samples);
+    let mut total_mb = None;
+    for i in 0..samples {
+        let gpu = read_gpu_metrics();
+        if total_mb.is_none() {
+            total_mb = gpu.vram_total_mb;
+        }
+        if let Some(used) = gpu.vram_used_mb {
+            readings.push(used);
+        }
+        if i + 1 < samples {
+            thread::sleep(Duration::from_millis(gap_ms));
+        }
+    }
+    median_u64(&readings).map(|m| (m, total_mb))
+}
+
+pub fn run_vram_benchmark_sync() -> VramBenchmarkResult {
+    let err = |pt: &str, en: &str| VramBenchmarkResult {
+        ok: false,
+        before_mb: 0,
+        after_mb: 0,
+        saved_mb: 0,
+        total_mb: None,
+        pct_of_total_gpu: None,
+        message: pt.to_string(),
+        message_en: en.to_string(),
+    };
+
+    let script = home_dir().join(".local/bin/wallpaper-game-mode.sh");
+    if !script.exists() {
+        return err(
+            "Instale o Modo Jogo antes de rodar o teste de VRAM.",
+            "Install Game Mode before running the VRAM benchmark.",
+        );
+    }
+    if is_game_mode_active() {
+        return err(
+            "Desative o Modo Jogo antes de rodar o teste para medir com o Wallpaper Engine ativo.",
+            "Disable Game Mode first so the test can measure with Wallpaper Engine active.",
+        );
+    }
+
+    let Some((before_mb, total_mb)) = sample_vram_median(3, 200) else {
+        return err(
+            "Sensor de VRAM indisponível nesta GPU (requer AMD sysfs ou nvidia-smi).",
+            "VRAM sensor unavailable on this GPU (requires AMD sysfs or nvidia-smi).",
+        );
+    };
+
+    if run_cmd("bash", &[&script.to_string_lossy(), "on"]).is_err() {
+        return err(
+            "Falha ao ativar o Modo Jogo temporariamente durante o teste.",
+            "Failed to temporarily enable Game Mode during benchmark.",
+        );
+    }
+
+    // RAII guard ensures wallpapers are ALWAYS restored even if sampling fails
+    let mut guard = RestoreWallpapersGuard {
+        script: script.clone(),
+        armed: true,
+    };
+
+    thread::sleep(Duration::from_millis(1800));
+    let after_sample = sample_vram_median(3, 200);
+
+    // Explicitly restore wallpapers right away
+    let _ = run_cmd("bash", &[&script.to_string_lossy(), "off"]);
+    guard.armed = false;
+
+    let Some((after_mb, total_after)) = after_sample else {
+        return err(
+            "Falha ao ler a VRAM durante o Modo Jogo (seus wallpapers foram restaurados).",
+            "Failed to read VRAM during Game Mode (your wallpapers were restored).",
+        );
+    };
+
+    let total = total_mb.or(total_after);
+    let saved_mb = before_mb.saturating_sub(after_mb);
+    let pct_of_total_gpu = total
+        .filter(|&t| t > 0)
+        .map(|t| ((saved_mb as f64 / t as f64) * 1000.0).round() / 10.0);
+
+    if saved_mb >= 10 {
+        let state_dir = home_dir().join(".local/state/we-kde-helper");
+        let _ = fs::create_dir_all(&state_dir);
+        let stamp = run_cmd("date", &["+%Y-%m-%d %H:%M"]).unwrap_or_default();
+        let _ = fs::write(
+            state_dir.join("last-vram-saved.txt"),
+            format!("{}|{}\n", saved_mb, stamp),
+        );
+    }
+
+    VramBenchmarkResult {
+        ok: true,
+        before_mb,
+        after_mb,
+        saved_mb,
+        total_mb: total,
+        pct_of_total_gpu,
+        message: format!(
+            "Teste concluído! Antes: {} MB → Modo Jogo: {} MB (Economia: {} MB).",
+            before_mb, after_mb, saved_mb
+        ),
+        message_en: format!(
+            "Benchmark complete! Before: {} MB → Game Mode: {} MB (Saved: {} MB).",
+            before_mb, after_mb, saved_mb
+        ),
+    }
+}
+
+pub fn get_autogame_logs_sync() -> ActionResult {
+    match run_cmd(
+        "journalctl",
+        &[
+            "--user",
+            "-u",
+            "we-kde-autogame.service",
+            "-n",
+            "30",
+            "--no-pager",
+            "-o",
+            "short-iso",
+        ],
+    ) {
+        Ok(out) => {
+            if out.trim().is_empty() {
+                ActionResult::ok(
+                    "Nenhum log recente do serviço we-kde-autogame.service.",
+                    "No recent logs for we-kde-autogame.service.",
+                    String::new(),
+                )
+            } else {
+                ActionResult::ok(
+                    "Logs recentes do serviço Modo Jogo Automático:",
+                    "Recent Auto Game Mode service logs:",
+                    out,
+                )
+            }
+        }
+        Err(e) => ActionResult::err(
+            "Não foi possível ler os logs do systemd (journalctl).",
+            "Failed to read systemd logs (journalctl).",
+            e,
+        ),
     }
 }
 

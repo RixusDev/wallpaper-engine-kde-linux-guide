@@ -276,6 +276,14 @@ pub fn update_app_sync() -> ActionResult {
 }
 
 pub fn install_or_update_plugin_sync() -> ActionResult {
+    if let Some(pending) = crate::status::check_kconfig_update_warning() {
+        return ActionResult::err(
+            "Aviso de compatibilidade: há atualização pendente do KDE Frameworks (kconfig). Rode 'sudo pacman -Syu' antes de atualizar o plugin para evitar tela de configurações em branco.",
+            "Compatibility warning: KDE Frameworks (kconfig) has a pending update. Run 'sudo pacman -Syu' before updating the plugin to avoid a blank settings screen.",
+            pending,
+        );
+    }
+
     let tmp_pkg = "/tmp/wallpaper-engine-kde-plugin-latest.pkg.tar.zst";
     let mut downloaded = false;
 
